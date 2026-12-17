@@ -165,15 +165,129 @@
   .insight h4{font-size:1rem;margin-bottom:4px}
   .insight p{font-size:.93rem;color:var(--ink-2)}
 
-  /* 蓝图流程 */
-  .flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:18px 0}
-  .flow .step{
-    flex:1;min-width:150px;background:#fff;border:1px solid var(--line);
-    border-radius:4px;padding:16px;text-align:center;position:relative;
+  /* 蓝图流程：一本会翻页的小册子 */
+  .book{position:relative;margin:20px 0 22px}
+  .book-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .book-tab{
+    font-family:inherit;font-size:.84rem;letter-spacing:.04em;color:var(--ink-2);
+    background:#fff;border:1px solid var(--line);border-bottom:2px solid var(--line);
+    border-radius:4px 4px 2px 2px;padding:5px 14px;cursor:pointer;
+    transition:transform .15s ease,border-color .15s ease,color .15s ease,background .15s ease;
   }
-  .flow .step .n{font-size:.75rem;color:var(--ink-3);font-weight:700;letter-spacing:.1em}
-  .flow .step .t{font-weight:700;margin:6px 0;font-size:.98rem;color:var(--ink)}
-  .flow .step .d{font-size:.82rem;color:var(--ink-2)}
+  .book-tab .bt-no{font-weight:700;margin-right:6px;color:var(--ink-3)}
+  .book-tab:hover{border-color:var(--ink-3);transform:translateY(-2px)}
+  .book-tab.active{background:var(--sage-bg);border-color:var(--sage);color:var(--ink);transform:translateY(-2px)}
+  .book-tab.active .bt-no{color:var(--sage)}
+  .book-tab:nth-child(2).active{background:var(--clay-bg);border-color:var(--clay)}
+  .book-tab:nth-child(2).active .bt-no{color:var(--clay)}
+  .book-tab:nth-child(3).active{background:var(--mist-bg);border-color:var(--mist)}
+  .book-tab:nth-child(3).active .bt-no{color:var(--mist)}
+  .book-tab:nth-child(4).active{background:#f7f3e4;border-color:var(--gold)}
+  .book-tab:nth-child(4).active .bt-no{color:#8a7a45}
+
+  .book-view{position:relative;perspective:2000px;perspective-origin:40% 50%;height:430px}
+  .book-stage{position:relative;height:100%;transition:height .3s ease}
+  .book-page{
+    position:absolute;top:0;left:0;right:0;visibility:hidden;pointer-events:none;
+    background:linear-gradient(90deg,#f5efe3 0,#fffdf9 28px);
+    border:1px solid var(--line);border-radius:2px 6px 6px 2px;
+    padding:22px 30px 42px 36px;min-height:280px;
+    box-shadow:0 2px 6px rgba(0,0,0,.06), inset 16px 0 22px -18px rgba(60,45,20,.4);
+    transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  }
+  .book-page.active{visibility:visible;pointer-events:auto;z-index:2}
+  .book-page.turning{visibility:visible;z-index:6;pointer-events:none}
+  .book-page.turn-next{animation:flipNext .66s cubic-bezier(.45,.05,.25,1) both}
+  .book-page.turn-prev{animation:flipPrev .66s cubic-bezier(.45,.05,.25,1) both}
+  @keyframes flipNext{
+    0%{transform:rotateY(0)}
+    60%{box-shadow:14px 0 28px -12px rgba(0,0,0,.3)}
+    100%{transform:rotateY(-178deg);box-shadow:20px 0 32px -14px rgba(0,0,0,.2)}
+  }
+  @keyframes flipPrev{
+    0%{transform:rotateY(-178deg)}
+    40%{box-shadow:14px 0 28px -12px rgba(0,0,0,.3)}
+    100%{transform:rotateY(0);box-shadow:0 2px 6px rgba(0,0,0,.06), inset 16px 0 22px -18px rgba(60,45,20,.4)}
+  }
+
+  /* 每页内容 */
+  .bp-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:14px}
+  .bp-step{font-size:.76rem;letter-spacing:.16em;font-weight:700;color:var(--sage);background:var(--sage-bg);border:1px solid var(--sage);padding:1px 10px;border-radius:2px}
+  .book-page[data-page="1"] .bp-step{color:var(--clay);background:var(--clay-bg);border-color:var(--clay)}
+  .book-page[data-page="2"] .bp-step{color:var(--mist);background:var(--mist-bg);border-color:var(--mist)}
+  .book-page[data-page="3"] .bp-step{color:#8a7a45;background:#f7f3e4;border-color:var(--gold)}
+  .bp-pg{font-size:.78rem;color:var(--ink-3);letter-spacing:.1em}
+  .bp-title{font-size:1.16rem;letter-spacing:.08em;margin-bottom:2px}
+  .bp-sub{font-size:.84rem;color:var(--ink-3);margin:0 0 12px;letter-spacing:.04em}
+  .bp-body p{font-size:.95rem;color:var(--ink-2);margin:0 0 8px}
+  .bp-body ul{list-style:none;margin:8px 0 0;padding:0}
+  .bp-body li{position:relative;padding-left:20px;margin:7px 0;font-size:.93rem;color:var(--ink-2)}
+  .bp-body li::before{content:"▸";position:absolute;left:2px;top:0;color:var(--ink-3);font-size:.8em}
+  .bp-body li b{color:var(--ink)}
+  .bp-done{margin-top:14px;margin-right:30px;border-left:3px solid var(--sage);background:var(--sage-bg);padding:8px 14px;font-size:.88rem;color:var(--ink)}
+  .book-page[data-page="1"] .bp-done{border-left-color:var(--clay);background:var(--clay-bg)}
+  .book-page[data-page="2"] .bp-done{border-left-color:var(--mist);background:var(--mist-bg)}
+  .book-page[data-page="3"] .bp-done{border-left-color:var(--gold);background:#f7f3e4}
+
+  /* 掀起页角 = 翻下一页 */
+  .bp-corner{
+    position:absolute;right:0;bottom:0;width:54px;height:54px;border:none;padding:0;cursor:pointer;
+    background:linear-gradient(135deg,rgba(0,0,0,0) 47%,#e7dfcd 49%,#fbf7ee 57%,#ece4d2 100%);
+    border-radius:0 0 5px 0;transform-origin:bottom right;
+    transition:transform .22s ease,filter .22s ease;
+  }
+  .bp-corner:hover{transform:scale(1.16) rotate(-4deg);filter:drop-shadow(-2px -2px 3px rgba(0,0,0,.2))}
+  .bp-corner::after{
+    content:"";position:absolute;left:11px;top:11px;width:22px;height:22px;
+    border-left:1px solid rgba(120,100,60,.28);border-bottom:1px solid rgba(120,100,60,.28);transform:rotate(45deg);
+  }
+
+  /* 封面 */
+  .book-cover{
+    position:absolute;inset:0;z-index:9;cursor:pointer;overflow:hidden;
+    transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    transition:transform .8s cubic-bezier(.5,.05,.25,1),opacity .15s .55s;
+    background:linear-gradient(105deg,#3a342c 0,#2b2925 45%,#3d372e 100%);color:#f7f4ed;
+    border-radius:3px 8px 8px 3px;
+    box-shadow:0 8px 22px -10px rgba(0,0,0,.5), inset 18px 0 24px -18px rgba(0,0,0,.85);
+    display:flex;align-items:stretch;
+  }
+  .book-cover:hover .cover-open{background:#f7f4ed;color:#2b2925}
+  .book.open .book-cover{transform:rotateY(-178deg);opacity:0;pointer-events:none}
+  .cover-tape{position:absolute;top:-10px;right:28px;width:92px;height:24px;background:rgba(214,204,184,.3);transform:rotate(5deg)}
+  .cover-inner{
+    flex:1;margin:18px;border:1px solid rgba(247,244,237,.35);border-radius:2px;
+    padding:28px 28px 24px;display:flex;flex-direction:column;align-items:flex-start;position:relative;
+  }
+  .cover-kicker{font-size:.78rem;letter-spacing:.3em;color:#cfc8b8}
+  .cover-title{font-size:1.9rem;font-weight:700;letter-spacing:.14em;line-height:1.62;margin-top:16px}
+  .cover-sub{margin-top:8px;font-size:.92rem;color:#d8d2c2;letter-spacing:.08em}
+  .cover-open{
+    margin-top:auto;font-size:.86rem;letter-spacing:.1em;border:1px solid rgba(247,244,237,.5);
+    border-radius:999px;padding:4px 18px;transition:background .18s ease,color .18s ease;
+  }
+
+  /* 底部翻页栏 */
+  .book-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .book-count{font-size:.82rem;color:var(--ink-3);letter-spacing:.06em}
+  .book-btns{display:flex;gap:8px}
+  .book-btns button{
+    font-family:inherit;font-size:.86rem;background:#fff;border:1px solid var(--ink);border-radius:3px;
+    padding:5px 16px;color:var(--ink);cursor:pointer;letter-spacing:.04em;
+    transition:background .15s ease,color .15s ease,transform .15s ease;
+  }
+  .book-btns button:hover:not(:disabled){background:var(--ink);color:#fff;transform:translateY(-1px)}
+  .book-btns button:disabled{opacity:.35;cursor:not-allowed}
+  @media(max-width:600px){
+    .book-page{padding:18px 18px 42px 24px}
+    .cover-inner{margin:12px;padding:20px 18px 18px}
+    .cover-title{font-size:1.42rem}
+    .book-tab{font-size:.79rem;padding:4px 10px}
+    .bp-title{font-size:1.06rem}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .book-cover,.book-page,.book-stage{transition:none!important;animation:none!important}
+  }
 
   /* 表格 */
   table{width:100%;border-collapse:collapse;font-size:.92rem;margin:14px 0;background:#fff}
@@ -456,13 +570,111 @@
   <div class="card soft">
     <span class="tape"></span>
     <h3 style="margin-top:0">写在最前面：这份作业我打算怎么完成</h3>
-    <p>老师布置的期末大作业是"对 AI 游戏的研究学习，并在个人网站展示成果"。我把它拆成了一条完整的链条：</p>
-    <div class="flow">
-      <div class="step"><div class="n">STEP 1</div><div class="t">查资料 · 搞懂概念</div><div class="d">AI 游戏是什么，和传统游戏差在哪</div></div>
-      <div class="step"><div class="n">STEP 2</div><div class="t">拆层次 · 看应用</div><div class="d">AI 在游戏里具体的六个用武之地</div></div>
-      <div class="step"><div class="n">STEP 3</div><div class="t">剖案例 · 学设计</div><div class="d">从《星露谷》到生成式 NPC</div></div>
-      <div class="step"><div class="n">STEP 4</div><div class="t">做游戏 · 落地实践</div><div class="d">亲手做一个 AI 农场游戏</div></div>
+    <p>老师布置的期末大作业是"对 AI 游戏的研究学习，并在个人网站展示成果"。我把它拆成了一条四步走的链条，还把它做成了一本可以翻的小册子——点封面翻开，再点书签、掀页角或按「翻页」，一页一页看我的计划：</p>
+
+    <!-- 会翻页的小册子：封面 + 4 页步骤 -->
+    <div class="book" id="planBook">
+      <div class="book-tabs" role="tablist" aria-label="计划书目录">
+        <button type="button" class="book-tab" data-go="0"><span class="bt-no">1</span>查资料 · 搞懂概念</button>
+        <button type="button" class="book-tab" data-go="1"><span class="bt-no">2</span>拆层次 · 看应用</button>
+        <button type="button" class="book-tab" data-go="2"><span class="bt-no">3</span>剖案例 · 学设计</button>
+        <button type="button" class="book-tab" data-go="3"><span class="bt-no">4</span>做游戏 · 落地实践</button>
+      </div>
+
+      <div class="book-view">
+        <div class="book-stage" id="bookStage">
+
+          <!-- 第 1 页 -->
+          <article class="book-page" data-page="0">
+            <div class="bp-top"><span class="bp-step">STEP 1</span><span class="bp-pg">P.1 / 4</span></div>
+            <h4 class="bp-title">查资料 · 搞懂概念</h4>
+            <p class="bp-sub">AI 游戏是什么，和传统游戏差在哪</p>
+            <div class="bp-body">
+              <p>我以前以为"会走路、会追人的角色"就是游戏 AI；查完资料才知道，它更准确是指<strong>用算法模拟智能体的行为与决策</strong>，村民按时刻表走只是最基础的脚本。</p>
+              <ul>
+                <li><b>查</b>：游戏 AI 的定义与常见分类，梳理出"规则驱动 → 学习驱动"这条主线；</li>
+                <li><b>辨</b>：分清状态机、行为树这类规则方法，和强化学习、大模型这类学习型方法；</li>
+                <li><b>记</b>：每条说法都留下出处（例如网易伏羲那篇），不把自己的猜测当事实写。</li>
+              </ul>
+            </div>
+            <div class="bp-done"><b>完成标志</b>：下面第 1 部分的一张对比表 + 一句"对我做游戏的启发"。</div>
+            <button type="button" class="bp-corner" aria-label="掀页角，翻到下一页" title="掀页角，翻到下一页"></button>
+          </article>
+
+          <!-- 第 2 页 -->
+          <article class="book-page" data-page="1">
+            <div class="bp-top"><span class="bp-step">STEP 2</span><span class="bp-pg">P.2 / 4</span></div>
+            <h4 class="bp-title">拆层次 · 看应用</h4>
+            <p class="bp-sub">AI 在游戏里具体的六个用武之地</p>
+            <div class="bp-body">
+              <p>概念懂了，接着问"它到底被用在哪"。我把资料里提到的应用归了归类，拆成从"最酷"到"最幕后"的六个层次：</p>
+              <ul>
+                <li><b>拆</b>：智能 NPC 与对话、程序化内容生成、动态难度调节、剧情与叙事生成、AI 辅助开发与测试、玩家建模与个性化；</li>
+                <li><b>标</b>：给每一层贴上主要技术标签（大模型、PCG、强化学习、行为树……）；</li>
+                <li><b>选</b>：挑出哪几层是我这个农场小游戏真的碰得到的。</li>
+              </ul>
+            </div>
+            <div class="bp-done"><b>完成标志</b>：一张"应用地图"，也就是下面第 2 部分，技术标签还能一键收起。</div>
+            <button type="button" class="bp-corner" aria-label="掀页角，翻到下一页" title="掀页角，翻到下一页"></button>
+          </article>
+
+          <!-- 第 3 页 -->
+          <article class="book-page" data-page="2">
+            <div class="bp-top"><span class="bp-step">STEP 3</span><span class="bp-pg">P.3 / 4</span></div>
+            <h4 class="bp-title">剖案例 · 学设计</h4>
+            <p class="bp-sub">从《星露谷》到生成式 NPC</p>
+            <div class="bp-body">
+              <p>光看分类还是抽象的，所以我去拆了 4 个真实案例：谁用了什么 AI、解决了什么设计问题、玩家感受到什么变化。</p>
+              <ul>
+                <li><b>选</b>：《星露谷物语》《我的世界》/《无人深空》、斯坦福"小镇"实验、《逆水寒》手游 AI 竞技场；</li>
+                <li><b>剖</b>：每个案例记下"做法 + 亮点 + 局限"，再和上一张应用地图对上号；</li>
+                <li><b>悟</b>：四个案例读完，提炼出四条对"做游戏"的启发。</li>
+              </ul>
+            </div>
+            <div class="bp-done"><b>完成标志</b>：4 张可以拉开的案例卡片 + 下面第 4 部分的 4 条理解。</div>
+            <button type="button" class="bp-corner" aria-label="掀页角，翻到下一页" title="掀页角，翻到下一页"></button>
+          </article>
+
+          <!-- 第 4 页 -->
+          <article class="book-page" data-page="3">
+            <div class="bp-top"><span class="bp-step">STEP 4</span><span class="bp-pg">P.4 / 4</span></div>
+            <h4 class="bp-title">做游戏 · 落地实践</h4>
+            <p class="bp-sub">亲手做一个 AI 农场游戏</p>
+            <div class="bp-body">
+              <p>研究最后要落到"做出来"。我选了一个装得下种植、养殖、烹饪、商店的农场题材，做了一个可以直接点开玩的网页游戏。</p>
+              <ul>
+                <li><b>搭</b>：四大系统 + 土壤升级（普通土→黑土→红土→紫土，产量更高、等待更短）、农场等级、农场主档案；</li>
+                <li><b>加智能</b>：AI 助手"小智"根据农场现状给建议，自创美食自动起名和点评；</li>
+                <li><b>验</b>：每日结算、存档、商店、成绩单一条条自己点一遍。</li>
+              </ul>
+            </div>
+            <div class="bp-done"><b>完成标志</b>：一个能玩、还会记住你昵称和进度的农场——点页面里"去玩游戏"就能试。</div>
+            <button type="button" class="bp-corner" aria-label="合上这本书" title="合上这本书"></button>
+          </article>
+
+        </div>
+
+        <!-- 封面：盖在最上面，点一下翻开 -->
+        <div class="book-cover" id="bookCover" role="button" tabindex="0" aria-label="点一下翻开计划手册">
+          <span class="cover-tape"></span>
+          <div class="cover-inner">
+            <span class="cover-kicker">期末大作业 · 计划手册</span>
+            <div class="cover-title">这份作业<br>我打算怎么完成</div>
+            <div class="cover-sub">查资料 → 拆层次 → 剖案例 → 做游戏</div>
+            <span class="cover-open">点一下，翻开 →</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="book-nav">
+        <span class="book-count" id="bookCount">封面 · 点一下翻开</span>
+        <div class="book-btns">
+          <button type="button" id="bookPrev" disabled>← 上一页</button>
+          <button type="button" id="bookNext">下一页 →</button>
+        </div>
+      </div>
     </div>
+
     <p style="margin-bottom:0"><strong>核心认识：</strong>研究不是为了让页面好看，而是为了让我做游戏时知道"我到底在用 AI 做什么"。下面每一部分，我都会先写"我作为大一新生怎么理解"，再写"查到的严谨说法"，最后落到"这对我做游戏有什么启发"。</p>
   </div>
 </section>
@@ -938,6 +1150,115 @@
   prev.addEventListener('click',function(){show(cur-1);});
   next.addEventListener('click',function(){show(cur+1);});
   show(0);
+})();
+
+// 7) 计划手册：封面翻开 + 书页翻页（书签 / 页角 / 上一页下一页）
+(function(){
+  var book=document.getElementById('planBook');
+  if(!book) return;
+  var view=book.querySelector('.book-view');
+  var stage=document.getElementById('bookStage');
+  var cover=document.getElementById('bookCover');
+  var pages=[].slice.call(book.querySelectorAll('.book-page'));
+  var tabs=[].slice.call(book.querySelectorAll('.book-tab'));
+  var prev=document.getElementById('bookPrev');
+  var next=document.getElementById('bookNext');
+  var count=document.getElementById('bookCount');
+  var total=pages.length;
+  var cur=0, opened=false, busy=false;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DUR=reduce?0:660, MID=Math.round(DUR*0.42);
+
+  function layout(){
+    var h=0;
+    pages.forEach(function(p){ h=Math.max(h,p.offsetHeight); });
+    if(h>0){ stage.style.height=h+'px'; view.style.height=h+'px'; }
+  }
+  function ui(){
+    tabs.forEach(function(t,i){ t.classList.toggle('active', opened && i===cur); });
+    prev.disabled=busy || !opened || cur===0;
+    var last=opened && cur===total-1;
+    next.disabled=busy || last;
+    next.textContent=last?'读完了 ✓':'下一页 →';
+    count.textContent=opened?('第 '+(cur+1)+' / '+total+' 页'):'封面 · 点一下翻开';
+  }
+  function showNow(i){
+    pages.forEach(function(p,k){ p.classList.toggle('active',k===i); });
+    cur=i; ui();
+  }
+  function openTo(j){
+    if(opened) return;
+    opened=true; cur=Math.max(0,Math.min(total-1,j));
+    pages.forEach(function(p,k){ p.classList.toggle('active',k===cur); });
+    book.classList.add('open');
+    ui();
+  }
+  function closeBook(){
+    if(!opened||busy) return;
+    busy=true;
+    book.classList.remove('open');
+    setTimeout(function(){
+      pages.forEach(function(p,k){ p.classList.toggle('active',k===0); });
+      cur=0; opened=false; busy=false; ui();
+    }, reduce?0:800);
+  }
+  function flipTo(j){
+    if(busy||j<0||j>=total) return;
+    if(!opened){ openTo(j); return; }
+    if(j===cur) return;
+    if(reduce){ showNow(j); return; }
+    busy=true;
+    var from=pages[cur], to=pages[j];
+    if(j>cur){
+      /* 往后翻：当前页从右往左翻走，露出下面那页 */
+      from.classList.add('turning','turn-next');
+      ui();
+      setTimeout(function(){ to.classList.add('active'); }, MID);
+      setTimeout(function(){
+        from.classList.remove('active','turning','turn-next');
+        cur=j; busy=false; ui();
+      }, DUR);
+    }else{
+      /* 往前翻：目标页从左侧翻回来盖在当前页上 */
+      to.classList.add('active','turning','turn-prev');
+      ui();
+      setTimeout(function(){
+        from.classList.remove('active');
+        to.classList.remove('turning','turn-prev');
+        cur=j; busy=false; ui();
+      }, DUR);
+    }
+  }
+
+  cover.addEventListener('click', function(){ openTo(0); });
+  cover.addEventListener('keydown', function(e){
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openTo(0); }
+  });
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      var j=parseInt(t.getAttribute('data-go'),10)||0;
+      if(!opened){ openTo(j); } else { flipTo(j); }
+    });
+  });
+  prev.addEventListener('click', function(){ if(opened) flipTo(cur-1); });
+  next.addEventListener('click', function(){
+    if(!opened){ openTo(0); return; }
+    if(cur===total-1){ closeBook(); return; }
+    flipTo(cur+1);
+  });
+  book.querySelectorAll('.bp-corner').forEach(function(corner, i){
+    corner.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(!opened){ openTo(i); return; }
+      if(i===total-1 && cur===i){ closeBook(); return; }
+      if(cur!==i) return;          /* 只有当前页的页角生效 */
+      flipTo(i+1);
+    });
+  });
+  window.addEventListener('resize', layout);
+  window.addEventListener('load', layout);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layout);
+  layout(); ui();
 })();
 </script>
 </body>

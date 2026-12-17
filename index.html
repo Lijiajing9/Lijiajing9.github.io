@@ -4,511 +4,263 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent 使用情况汇报 · 李佳静</title>
-
 <style>
-/* ============================================================
-   设计变量：改这里，全站配色一起变
-   蓝绿清新：青绿 #0d9488 + 天蓝 #0284c7
-   ============================================================ */
-:root {
-  --teal:       #0d9488;
-  --teal-deep:  #0f766e;
-  --teal-bg:    #f0fdfa;
-  --blue:       #0284c7;
-  --blue-bg:    #f0f9ff;
-  --bg:         #f8fafc;
-  --card:       #ffffff;
-  --line:       #e2e8f0;
-  --ink:        #0f172a;
-  --ink-2:      #475569;
-  --ink-3:      #94a3b8;
-  --radius:     16px;
-  --shadow:     0 1px 2px rgba(15,23,42,.04), 0 10px 30px -14px rgba(15,23,42,.12);
-}
+  /* ============================================================
+     作业一 · 黑白宋体 + 胶带贴纸风（与作业二保持一致）
+     ============================================================ */
+  :root{
+    --ink:#141414; --ink-2:#4a4a4a; --ink-3:#8a8a8a;
+    --paper:#ffffff; --bg:#f4f3f0; --line:#d9d7d2; --line-soft:#e8e6e1;
+    --tape:rgba(160,158,152,.28);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"SimSun","Songti SC","STSong",serif;
+    line-height:1.95; font-size:16.5px;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 22px}
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+  /* ============ 顶部：一张"实验记录纸" ============ */
+  header{
+    background:var(--paper); border-bottom:1px solid var(--line);
+    padding:64px 0 46px; position:relative; overflow:hidden;
+  }
+  .kicker{
+    display:inline-block; font-size:.85rem; letter-spacing:.35em;
+    color:var(--ink-2); border:1px solid var(--ink); border-radius:999px;
+    padding:4px 18px 4px 22px; margin-bottom:22px; background:#fff;
+  }
+  header h1{font-size:2rem;font-weight:700;letter-spacing:.06em;line-height:1.5}
+  header .sub{color:var(--ink-2);margin-top:14px;font-size:1.02rem;max-width:640px}
+  .meta{margin-top:20px;color:var(--ink-3);font-size:.9rem;letter-spacing:.05em}
+  .meta b{color:var(--ink-2);font-weight:400}
+  .meta .nowrap{white-space:nowrap}
+  nav.toc{margin-top:26px;font-size:.9rem;color:var(--ink-2)}
+  nav.toc a{color:var(--ink-2);text-decoration:none;margin-right:16px;
+    border-bottom:1px dashed var(--ink-3);padding-bottom:2px}
+  nav.toc a:hover{color:#000;border-bottom-color:#000}
 
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
-               "Microsoft YaHei", "Hiragino Sans GB", "Segoe UI", sans-serif;
-  line-height: 1.8;
-  font-size: 16px;
-  padding: 0 20px;
-}
+  /* ============ 贴纸 ============ */
+  .sticker{position:absolute;pointer-events:none;opacity:.9}
+  .tape{
+    position:absolute;width:110px;height:30px;background:var(--tape);
+    transform:rotate(-6deg);top:-14px;left:26px;border-left:1px dashed rgba(0,0,0,.12);
+    border-right:1px dashed rgba(0,0,0,.12);pointer-events:none;
+  }
+  .tape.r{left:auto;right:30px;transform:rotate(5deg)}
+  .card .tape{width:90px;height:24px}
+  .card .tape.r{left:auto;right:30px}
 
-/* ============ 顶部标题区 ============ */
-.header {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 70px 0 44px;
-  text-align: center;
-}
+  /* ============ 作业入口：两张"贴纸卡片" ============ */
+  .entries{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px;align-items:stretch}
+  .entry{
+    flex:1 1 260px; min-width:240px; position:relative; display:block;
+    background:#fff; border:1.5px solid var(--ink); border-radius:4px;
+    padding:16px 20px; color:var(--ink); text-decoration:none;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .entry:hover{transform:translateY(-3px);box-shadow:4px 5px 0 rgba(20,20,20,.14)}
+  .entry .tag{display:block;font-size:.72rem;letter-spacing:.2em;color:var(--ink-3)}
+  .entry .title{display:block;font-weight:700;font-size:1.02rem;margin-top:4px;line-height:1.55}
+  .entry .desc{display:block;font-size:.82rem;color:var(--ink-2);margin-top:4px;line-height:1.75}
+  .entry .go{display:inline-block;margin-top:10px;font-size:.82rem;font-weight:700;
+    border-bottom:1px dashed var(--ink-3);padding-bottom:1px}
+  .entry.final{background:var(--ink);border-color:var(--ink);color:#fff}
+  .entry.final .tag{color:#a9a7a2}
+  .entry.final .desc{color:#cfcdc8}
+  .entry.final .go{color:#fff;border-bottom-color:#8a8a8a}
+  .entry.final:hover{box-shadow:4px 5px 0 rgba(20,20,20,.28)}
 
-.eyebrow {
-  display: inline-block;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: var(--teal-bg);
-  color: var(--teal-deep);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: .05em;
-  margin-bottom: 20px;
-}
+  /* ============ 正文板块 ============ */
+  main{padding-top:8px}
+  section{margin-top:56px}
+  h2{
+    font-size:1.35rem;letter-spacing:.12em;margin-bottom:6px;
+    display:flex;align-items:center;gap:14px;
+  }
+  h2 .no{
+    flex:none;width:40px;height:40px;border:2px solid var(--ink);border-radius:50% 46% 52% 48%;
+    display:flex;align-items:center;justify-content:center;font-size:1.05rem;
+    background:#fff;transform:rotate(-3deg);
+  }
+  h2 + .h2sub{color:var(--ink-3);font-size:.88rem;margin-bottom:20px;letter-spacing:.05em}
 
-.header h1 {
-  font-size: 36px;
-  line-height: 1.4;
-  font-weight: 700;
-  letter-spacing: -.02em;
-  margin-bottom: 16px;
-}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:4px;
+    padding:26px 30px;margin-bottom:22px;position:relative;
+    box-shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  .card p{font-size:.98rem;line-height:1.95}
+  .card p + p{margin-top:12px}
+  .card strong{font-weight:700}
 
-/* 渐变文字 */
-.header h1 .grad {
-  background: linear-gradient(100deg, var(--teal) 10%, var(--blue) 90%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
+  /* 引言块 */
+  blockquote{
+    border-left:3px solid var(--ink);background:var(--paper);
+    margin:0 0 22px;padding:20px 26px;position:relative;
+    font-size:1.02rem;color:var(--ink);
+  }
+  blockquote .who{display:block;margin-top:10px;color:var(--ink-3);font-size:.85rem}
 
-.header .lead {
-  font-size: 16.5px;
-  color: var(--ink-2);
-  max-width: 520px;
-  margin: 0 auto 24px;
-}
+  /* ============ 工具卡片 ============ */
+  .tools{display:flex;flex-direction:column;gap:20px}
+  .tool{
+    background:var(--paper);border:1px solid var(--line);border-radius:4px;
+    padding:26px 30px;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.05);
+    overflow:visible;
+  }
+  .tool:nth-child(odd) .tape{left:26px}
+  .tool-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .tool-icon{
+    width:42px;height:42px;flex:none;border:2px solid var(--ink);border-radius:50% 46% 52% 48%;
+    display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:700;
+    background:#fff;transform:rotate(-3deg);
+  }
+  .tool-name{font-size:1.18rem;font-weight:700;letter-spacing:.06em;line-height:1.4}
+  .tool-tag{
+    margin-left:auto;padding:2px 14px;border:1px solid var(--ink);border-radius:999px;
+    font-size:.76rem;letter-spacing:.12em;color:var(--ink-2);background:#fff;white-space:nowrap;
+  }
+  .tool-tag.dark{background:var(--ink);color:#fff}
+  .tool p{font-size:.98rem;color:var(--ink);line-height:1.95}
+  .tool p + p{margin-top:8px}
 
-.meta {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 14px;
-  color: var(--ink-3);
-}
+  /* 用途小标签 */
+  .uses{list-style:none;margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+  .uses li{
+    font-size:.82rem;color:var(--ink-2);background:#fff;
+    border:1px dashed var(--ink-3);border-radius:3px;padding:2px 11px;letter-spacing:.03em;
+  }
 
-.meta .who { color: var(--ink-2); font-weight: 600; }
+  /* ============ 截图区 ============ */
+  .shot{margin-bottom:30px}
+  .shot:last-child{margin-bottom:0}
+  .shot-frame{
+    background:#fff;border:1px solid var(--line);padding:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+    overflow:hidden;
+  }
+  .shot-frame img{width:100%;height:auto;display:block;min-height:120px;background:#f4f3f0}
+  .shot-frame.broken{position:relative;min-height:160px;display:grid;place-items:center;background:#faf9f7}
+  .shot-frame.broken img{display:none}
+  .shot-frame.broken::after{content:"截图待补充";color:var(--ink-3);font-size:.88rem}
+  .shot figcaption{margin-top:10px;padding:0 4px;font-size:.92rem;color:var(--ink-2);line-height:1.85}
+  .shot-tag{
+    display:inline-block;background:var(--ink);color:#fff;
+    font-size:.76rem;letter-spacing:.12em;padding:1px 10px;border-radius:2px;
+    margin-right:8px;vertical-align:1px;
+  }
 
-.meta .dot {
-  width: 4px; height: 4px;
-  border-radius: 50%;
-  background: var(--line);
-}
+  /* ============ 页脚 ============ */
+  footer{
+    margin-top:70px;border-top:1px solid var(--line);background:var(--paper);
+    padding:30px 0 44px;text-align:center;color:var(--ink-2);font-size:.86rem;
+    position:relative;
+  }
+  footer a{color:var(--ink);border-bottom:1px dashed var(--ink-3);text-decoration:none}
 
-/* ============ 内容容器 ============ */
-.wrap {
-  max-width: 800px;
-  margin: 0 auto;
-  padding-bottom: 72px;
-}
-
-.section { margin-bottom: 48px; }
-
-.section-title {
-  font-size: 21px;
-  font-weight: 700;
-  margin-bottom: 6px;
-  padding-left: 14px;
-  border-left: 4px solid var(--teal);
-  line-height: 1.45;
-}
-
-.section-desc {
-  font-size: 14px;
-  color: var(--ink-3);
-  padding-left: 18px;
-  margin-bottom: 22px;
-}
-
-/* ============ 总结引言块 ============ */
-.quote {
-  position: relative;
-  background: linear-gradient(135deg, var(--teal-bg) 0%, #eff6ff 100%);
-  border: 1px solid #d6ece9;
-  border-radius: var(--radius);
-  padding: 30px 32px;
-  overflow: hidden;
-}
-
-.quote::before {
-  content: "";
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 4px;
-  background: linear-gradient(180deg, var(--teal), var(--blue));
-}
-
-.quote p {
-  color: #134e4a;
-  font-size: 16px;
-  line-height: 1.95;
-}
-
-/* ============ 工具卡片 ============ */
-.tools {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.tool {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 26px 28px;
-  position: relative;
-  overflow: hidden;
-}
-
-/* 卡片左上角的渐变装饰条 */
-.tool::before {
-  content: "";
-  position: absolute;
-  left: 0; top: 0;
-  width: 100%; height: 3px;
-  background: linear-gradient(90deg, var(--teal), var(--blue));
-  opacity: .85;
-}
-
-/* 工具头部：图标 + 名称 + 定位标签 */
-.tool-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-}
-
-/* 圆形图标底 */
-.tool-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-size: 19px;
-  font-weight: 700;
-  color: #fff;
-  flex-shrink: 0;
-}
-
-/* 三个工具用不同渐变，视觉上能区分 */
-.tool:nth-child(1) .tool-icon { background: linear-gradient(135deg, #0d9488, #14b8a6); }
-.tool:nth-child(2) .tool-icon { background: linear-gradient(135deg, #0284c7, #38bdf8); }
-.tool:nth-child(3) .tool-icon { background: linear-gradient(135deg, #0f766e, #0284c7); }
-.tool:nth-child(4) .tool-icon { background: linear-gradient(135deg, #0891b2, #22d3ee); }
-
-.tool-name {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.4;
-}
-
-/* 定位标签：说明这个工具是"干什么用的" */
-.tool-tag {
-  margin-left: auto;
-  padding: 3px 11px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
-  background: var(--blue-bg);
-  color: var(--blue);
-  white-space: nowrap;
-}
-
-/* 工具说明正文 */
-.tool p {
-  font-size: 15.5px;
-  color: var(--ink-2);
-  line-height: 1.85;
-}
-
-.tool p + p { margin-top: 10px; }
-
-/* 使用场景小列表 */
-.uses {
-  list-style: none;
-  margin-top: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.uses li {
-  font-size: 13.5px;
-  color: var(--teal-deep);
-  background: var(--teal-bg);
-  border: 1px solid #d6ece9;
-  padding: 4px 12px;
-  border-radius: 8px;
-}
-
-/* ============ 截图区 ============ */
-.shot {
-  margin-bottom: 30px;
-}
-
-.shot:last-child { margin-bottom: 0; }
-
-.shot-frame {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 10px;
-  overflow: hidden;
-}
-
-.shot-frame img {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 10px;
-  background: #f1f5f9;
-  min-height: 120px;
-}
-
-/* 图片加载失败时的提示 */
-.shot-frame.broken {
-  position: relative;
-  min-height: 160px;
-  display: grid;
-  place-items: center;
-  background: #f8fafc;
-}
-
-.shot-frame.broken img { display: none; }
-
-.shot-frame.broken::after {
-  content: "截图待补充";
-  color: var(--ink-3);
-  font-size: 14px;
-}
-
-.shot figcaption {
-  margin-top: 12px;
-  padding-left: 4px;
-  font-size: 14.5px;
-  color: var(--ink-2);
-  line-height: 1.75;
-}
-
-.shot-tag {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 6px;
-  background: var(--blue-bg);
-  color: var(--blue);
-  font-size: 12.5px;
-  font-weight: 700;
-  margin-right: 8px;
-  vertical-align: 1px;
-}
-
-/* ============ 通用卡片 ============ */
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 28px 30px;
-}
-
-.card p {
-  color: var(--ink-2);
-  font-size: 15.5px;
-  line-height: 1.9;
-}
-
-.card p + p { margin-top: 15px; }
-
-/* ============ 页脚 ============ */
-.footer {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 30px 0 54px;
-  border-top: 1px solid var(--line);
-  text-align: center;
-  font-size: 13.5px;
-  color: var(--ink-3);
-  line-height: 2;
-}
-
-/* ============ 手机适配 ============ */
-@media (max-width: 780px) {
-  body { padding: 0 16px; font-size: 15px; }
-
-  .header { padding: 42px 0 30px; }
-  .header h1 { font-size: 25px; }
-  .header .lead { font-size: 15px; }
-
-  .section-title { font-size: 18.5px; }
-
-  .quote { padding: 24px 20px; }
-
-  .tool { padding: 22px 20px; }
-
-  /* 手机上标签换行到下一行，不然挤压工具名 */
-  .tool-tag { margin-left: 0; }
-
-  .card { padding: 22px 20px; }
-
-  .shot-frame { padding: 6px; }
-  .shot figcaption { font-size: 14px; }
-}
-
-/* 尊重系统"减少动态效果"设置 */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  * { transition: none !important; animation: none !important; }
-}
-/* ============ 作业入口按钮 ============ */
-.hw-entry {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 22px;
-  padding: 11px 20px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 1px solid var(--line);
-  color: var(--teal-deep);
-  font-size: .93rem;
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 20px -12px rgba(13,148,136,.35);
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-}
-.hw-entry:hover {
-  transform: translateY(-2px);
-  border-color: var(--teal);
-  box-shadow: 0 10px 26px -12px rgba(13,148,136,.5);
-}
-.hw-entry .arrow { color: var(--teal); font-weight: 700; }
-
-/* ============ 期末大作业入口（重点展示） ============ */
-.final-entry {
-  display: block;
-  margin-top: 16px;
-  max-width: 520px;
-  padding: 18px 22px;
-  border-radius: 14px;
-  background: linear-gradient(115deg, rgba(15,118,110,.92), rgba(2,132,199,.92));
-  border: 1px solid rgba(255,255,255,.28);
-  color: #fff;
-  text-decoration: none;
-  box-shadow: 0 12px 30px -14px rgba(2,132,199,.75);
-  transition: transform .2s ease, box-shadow .2s ease;
-}
-.final-entry:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 38px -14px rgba(2,132,199,.9);
-}
-.final-entry .tag {
-  display: inline-block;
-  font-size: .72rem;
-  letter-spacing: .14em;
-  background: rgba(255,255,255,.22);
-  border: 1px solid rgba(255,255,255,.3);
-  padding: 2px 12px;
-  border-radius: 999px;
-  margin-bottom: 8px;
-}
-.final-entry .title {
-  display: block;
-  font-size: 1.08rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-.final-entry .desc {
-  display: block;
-  font-size: .84rem;
-  opacity: .9;
-  margin-top: 4px;
-}
-.final-entry .go {
-  display: inline-block;
-  margin-top: 10px;
-  font-size: .86rem;
-  font-weight: 700;
-  background: #fff;
-  color: var(--teal-deep);
-  padding: 6px 16px;
-  border-radius: 999px;
-}
-
+  /* ============ 手机适配 ============ */
+  @media(max-width:780px){
+    body{font-size:15.5px}
+    header{padding:46px 0 34px}
+    header h1{font-size:1.55rem}
+    header .sub{font-size:.96rem}
+    .entries{flex-direction:column}
+    .entry{flex:0 0 auto}
+    h2{font-size:1.18rem}
+    .card,.tool{padding:22px 20px}
+    .tool-tag{margin-left:0}
+    blockquote{padding:16px 18px}
+    footer{margin-top:50px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important;animation:none !important}
+  }
 </style>
 </head>
 
 <body>
 
 <!-- ============ 顶部 ============ -->
-<header class="header">
-  <span class="eyebrow">人工智能课程作业</span>
+<header>
+  <!-- 贴纸：胶带 + 手绘星 + 箭头（与作业二同款） -->
+  <div class="tape"></div>
+  <div class="tape r"></div>
+  <svg class="sticker" style="right:6%;top:56px;transform:rotate(10deg)" width="70" height="70" viewBox="0 0 70 70">
+    <path d="M35 6 L41 27 L63 27 L45 40 L52 62 L35 48 L18 62 L25 40 L7 27 L29 27 Z"
+          fill="none" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M30 32 l5 5 l9 -11" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <svg class="sticker" style="right:15%;bottom:16px;transform:rotate(-8deg)" width="110" height="42" viewBox="0 0 120 46">
+    <path d="M4 38 C 30 10, 62 44, 116 12" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M104 8 L118 11 L108 22" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
 
-  <h1>Agent <span class="grad">使用情况</span>汇报</h1>
+  <div class="wrap">
+    <span class="kicker">人工智能课程作业 · 一</span>
 
-  <p class="lead">
-    记录我在课程学习中实际使用过的几款 AI Agent 工具，以及它们各自帮我解决了什么问题。
-  </p>
+    <h1>Agent 使用情况汇报</h1>
 
-  <div class="meta">
-    <span class="who">李佳静</span>
-    <span class="dot"></span>
-    <span>数据科学与大数据技术</span>
-    <span class="dot"></span>
-    <span>2026 年 10 月</span>
+    <p class="sub">记录我在课程学习中实际使用过的几款 AI Agent 工具，以及它们各自帮我解决了什么问题。</p>
+
+    <div class="meta"><b>李佳静</b> · 数据科学与大数据技术 · <span class="nowrap">2026 年 10 月</span></div>
+
+    <nav class="toc">
+      <a href="#overall">总体情况</a>
+      <a href="#tools">四个工具</a>
+      <a href="#shots">使用截图</a>
+      <a href="#thoughts">体会</a>
+    </nav>
+
+    <div class="entries">
+      <a class="entry" href="hw2-mlp/">
+        <span class="tag">作业二 · 已更新</span>
+        <span class="title">MLP 学习参数的实现与可视化</span>
+        <span class="desc">2-2-1 网络解决 XOR：前向传播、反向传播、Adam 更新，全部亲手写一遍</span>
+        <span class="go">去看作业二 →</span>
+      </a>
+      <a class="entry final" href="ai-farm/">
+        <span class="tag">🎓 期末大作业</span>
+        <span class="title">AI 游戏的研究学习与实践 · 互动农场游戏</span>
+        <span class="desc">先剖析 AI 游戏的原理与案例，再展示我亲手做的可玩农场：种植 · 养殖 · 烹饪 · 商店</span>
+        <span class="go">进入期末作业 →</span>
+      </a>
+    </div>
   </div>
-
-  <a class="hw-entry" href="hw2-mlp/">
-    作业二 · MLP 学习参数的实现与可视化
-    <span class="arrow">→</span>
-  </a>
-
-  <a class="final-entry" href="ai-farm/">
-    <span class="tag">🎓 期末大作业</span>
-    <span class="title">AI 游戏的研究学习与实践 · 互动农场游戏</span>
-    <span class="desc">先剖析 AI 游戏的原理与案例，再展示我亲手做的可玩农场：种植 · 养殖 · 烹饪 · 商店</span>
-    <span class="go">进入期末作业 →</span>
-  </a>
 </header>
 
 <main class="wrap">
 
   <!-- ============ 一、总体情况 ============ -->
-  <section class="section">
-    <h2 class="section-title">总体情况</h2>
-    <p class="section-desc">先说结论，再逐个展开</p>
+  <section id="overall">
+    <h2><span class="no">一</span>总体情况</h2>
+    <p class="h2sub">先说结论，再逐个展开。</p>
 
-    <div class="quote">
-      <p>
-        本次项目中，我向 WorkBuddy 请教网站搭建方法，同时上网检索各类 Agent 工具的下载与使用方式，
-        循序渐进地接触、学习这些陌生技术领域。我深刻体会到，Agent 工具能为日常学习提供有力支持，
-        在编程练习、习题解析、项目搭建等场景发挥重要作用。
-      </p>
-    </div>
+    <blockquote>
+      本次项目中，我向 WorkBuddy 请教网站搭建方法，同时上网检索各类 Agent 工具的下载与使用方式，
+      循序渐进地接触、学习这些陌生技术领域。我深刻体会到，Agent 工具能为日常学习提供有力支持，
+      在编程练习、习题解析、项目搭建等场景发挥重要作用。
+      <span class="who">—— 作业一 · 开头总结</span>
+    </blockquote>
   </section>
 
   <!-- ============ 二、四个工具 ============ -->
-  <section class="section">
-    <h2 class="section-title">我用过哪些工具</h2>
-    <p class="section-desc">按使用频率从高到低排列，每个工具附上我的实际用法</p>
+  <section id="tools">
+    <h2><span class="no">二</span>我用过哪些工具</h2>
+    <p class="h2sub">按使用频率从高到低排列，每个工具附上我的实际用法。</p>
 
     <div class="tools">
 
       <!-- 工具 1：WorkBuddy -->
       <article class="tool">
+        <span class="tape"></span>
         <div class="tool-head">
           <div class="tool-icon">W</div>
           <div class="tool-name">WorkBuddy</div>
-          <span class="tool-tag">项目搭建 · 主力</span>
+          <span class="tool-tag dark">项目搭建 · 主力</span>
         </div>
         <p>
           我主要用它来学习静态网站搭建。从最基础的“网站是由什么组成的”开始问起，
@@ -528,6 +280,7 @@ body {
 
       <!-- 工具 2：豆包 -->
       <article class="tool">
+        <span class="tape r"></span>
         <div class="tool-head">
           <div class="tool-icon">豆</div>
           <div class="tool-name">豆包</div>
@@ -553,6 +306,7 @@ body {
 
       <!-- 工具 3：Trae -->
       <article class="tool">
+        <span class="tape"></span>
         <div class="tool-head">
           <div class="tool-icon">T</div>
           <div class="tool-name">Trae</div>
@@ -576,6 +330,7 @@ body {
 
       <!-- 工具 4：DeepSeek -->
       <article class="tool">
+        <span class="tape r"></span>
         <div class="tool-head">
           <div class="tool-icon">D</div>
           <div class="tool-name">DeepSeek</div>
@@ -602,11 +357,12 @@ body {
   </section>
 
   <!-- ============ 三、使用截图 ============ -->
-  <section class="section">
-    <h2 class="section-title">使用截图</h2>
-    <p class="section-desc">我在实际使用这些工具时留下的记录</p>
+  <section id="shots">
+    <h2><span class="no">三</span>使用截图</h2>
+    <p class="h2sub">我在实际使用这些工具时留下的记录。</p>
 
     <div class="card">
+      <span class="tape"></span>
 
       <figure class="shot">
         <div class="shot-frame">
@@ -654,10 +410,12 @@ body {
   </section>
 
   <!-- ============ 四、体会 ============ -->
-  <section class="section">
-    <h2 class="section-title">用下来的体会</h2>
+  <section id="thoughts">
+    <h2><span class="no">四</span>用下来的体会</h2>
+    <p class="h2sub">四点最想记下来的感受。</p>
 
     <div class="card">
+      <span class="tape r"></span>
       <p>
         <strong>第一，这些工具没有一个能替我“把作业做完”。</strong>
         它们能在我完全不懂的情况下帮我迈出第一步，但仓库叫什么名字、截图放哪一张、
@@ -683,9 +441,11 @@ body {
 
 </main>
 
-<footer class="footer">
-  <p>人工智能课程作业 · 2026 年 10 月</p>
+<footer>
+  <div class="tape" style="left:50%;margin-left:-55px;top:-14px"></div>
+  <p>人工智能课程作业 · 作业一 · Agent 使用情况汇报</p>
   <p>网页由 Agent 辅助排版，使用情况与判断均由本人完成</p>
+  <p style="margin-top:8px"><a href="hw2-mlp/">作业二 · MLP 学习参数的实现与可视化 →</a> ｜ <a href="ai-farm/">期末大作业 · AI 农场 →</a></p>
 </footer>
 
 <script>
@@ -696,8 +456,6 @@ document.querySelectorAll('.shot-frame img').forEach(function (img) {
     img.closest('.shot-frame').classList.add('broken');
   });
 });
-
-/* 让工具图标的字母垂直居中修正：汉字比英文略低，微调一下 */
 </script>
 
 </body>

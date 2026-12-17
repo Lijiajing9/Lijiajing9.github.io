@@ -756,6 +756,7 @@
 
     <div class="card">
       <h2>🥛 收获的畜产品（肉蛋奶）</h2>
+      <p class="hint">喂饱不会马上到手：当天喂饱后，点最上面「结束今天」进入下一天，产出才会结算到这里（卡片上会写「下一天可得：…」，没写就说明这次还不产，要再喂满几天）。有存货的会排在前面、颜色更亮。</p>
       <div id="animalProducts"></div>
     </div>
 
@@ -1343,33 +1344,46 @@ function harvestAt(i){
   toast(`收割 ${c.emoji} ${c.name} +${qty}${qty>1?'（好土高产！）':''}`);
   renderAll();
 }
+/* 某只牲畜「累计喂满第 n 天」时能得到的产出（和 nextDay 结算共用一套规则） */
+function dayYield(type, n){
+  const out=[];
+  if(type==='cow'){ out.push('milk'); if(n%5===0) out.push('beef'); }
+  else if(type==='sheep'){ if(n%2===0) out.push('wool'); if(n%4===0) out.push('mutton'); }
+  else if(type==='pig'){ if(n%2===0) out.push('pork'); }
+  else if(type==='chicken'){ out.push('egg'); if(n%4===0) out.push('chicken'); }
+  return out;
+}
+const MEAT_LOG = {
+  beef:'奶牛喂养满5天，收获牛肉 🥩',
+  mutton:'绵羊喂养满4天，收获羊肉 🍖',
+  chicken:'母鸡喂养满4天，收获鸡肉 🍗'
+};
+function yieldText(keys){ return keys.map(k=>PRODUCTS[k].emoji+PRODUCTS[k].name).join(' + '); }
+/* 如果下一天就有产出就返回它；否则往前找最近一次有产出的累计天数 */
+function nextOutlook(type, daysFed){
+  const next=dayYield(type, daysFed+1);
+  if(next.length) return {soon:true, text:`下一天可得：${yieldText(next)}`, keys:next};
+  for(let n=daysFed+2; n<=daysFed+12; n++){
+    const y=dayYield(type,n);
+    if(y.length) return {soon:false, wait:n-daysFed, text:`累计喂满 ${n} 天可得：${yieldText(y)}`, keys:y};
+  }
+  return null;
+}
 function nextDay(){
   S.day++;
   // 宠物狗：每天 +8
   if(S.pets.includes('dog')){ S.coins+=8; addLog('小狗看家，获得 8 金币'); }
-  // 动物产出
+  // 动物产出：只结算「昨天喂过」的牲畜
   let produced=[];
   const give=(k,n=1)=>{ S.products[k]=(S.products[k]||0)+n; produced.push(PRODUCTS[k].name); };
   S.animals.forEach(a=>{
     const wasFed = a.fedDay===S.day-1;
     if(wasFed){
       a.daysFed++;
-      if(a.type==='cow'){
-        // 奶牛：每天产牛奶，喂满5天额外收牛肉
-        give('milk');
-        if(a.daysFed%5===0){ give('beef'); addLog('奶牛喂养满5天，收获牛肉 🥩'); }
-      }else if(a.type==='sheep'){
-        // 绵羊：每2天产羊毛，喂满4天额外收羊肉
-        if(a.daysFed%2===0) give('wool');
-        if(a.daysFed%4===0){ give('mutton'); addLog('绵羊喂养满4天，收获羊肉 🍖'); }
-      }else if(a.type==='pig'){
-        // 小猪：每喂满2天收猪肉
-        if(a.daysFed%2===0) give('pork');
-      }else if(a.type==='chicken'){
-        // 母鸡：每天产鸡蛋，喂满4天额外收鸡肉
-        give('egg');
-        if(a.daysFed%4===0){ give('chicken'); addLog('母鸡喂养满4天，收获鸡肉 🍗'); }
-      }
+      dayYield(a.type, a.daysFed).forEach(k=>{
+        give(k);
+        if(MEAT_LOG[k]) addLog(MEAT_LOG[k]);
+      });
       // 兔子概率加成：按这只动物的基础产出再多给 1 份
       if(S.pets.includes('rabbit') && Math.random()<0.35){
         const extra=ANIMAL_MAIN[a.type];
@@ -1402,6 +1416,8 @@ function renderAnimals(){
     const mood=Math.max(10,Math.min(100, a.mood ?? (fed?88:40)));
     const moodFace=mood>=80?'😄':mood>=55?'🙂':mood>=30?'😐':'😟';
     const bubble=a._bubble||'';
+    const od=nextOutlook(a.type,a.daysFed);
+    const outlook=od?od.text:'';
     return `<div class="animal" data-animal="${a.id}">
       <span class="heart">❤️</span>
       <span class="bubble">${bubble}</span>
@@ -1409,8 +1425,8 @@ function renderAnimals(){
         <div class="ic">${info.emoji}</div>
         <div class="info">
           <b>${info.name} ${serial}号</b>
-          <small>已喂养 ${a.daysFed} 天 · ${fed?'明天有产出':'等待投喂'}</small>
-          <div class="status" style="color:${fed?'#b26a00':'#dc2626'}">${fed?'✅ 今天已喂饱':'❌ 饿了，快喂饲料'}</div>
+          <small>已喂饱 ${a.daysFed} 天 · ${outlook}</small>
+          <div class="status" style="color:${fed?'#b26a00':'#dc2626'}">${fed?'✅ 今天已喂 · 点上方「结束今天」后结算':'❌ 饿了，快喂饲料'}</div>
           <div class="mood">心情 ${moodFace}<span class="bar"><i style="width:${mood}%"></i></span></div>
         </div>
       </div>
@@ -1424,9 +1440,11 @@ function renderAnimals(){
   list.querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>petAnimal(+b.dataset.pet));
 
   const prod=document.getElementById('animalProducts');
-  prod.innerHTML = PROD.map(k=>{
+  /* 有存货的排前面，一眼能看到刚结算到的东西 */
+  const prodKeys=[...PROD].sort((a,b)=>((S.products[b]||0)>0?1:0)-((S.products[a]||0)>0?1:0));
+  prod.innerHTML = prodKeys.map(k=>{
     const p=PRODUCTS[k], n=S.products[k]||0;
-    return `<div class="item-row"><span class="ic">${p.emoji}</span><div class="name"><b>${p.name}</b><small>售价 ${p.sell} 金币</small></div><span class="qty">×${n}</span></div>`;
+    return `<div class="item-row" style="${n>0?'':'opacity:.45'}"><span class="ic">${p.emoji}</span><div class="name"><b>${p.name}</b><small>售价 ${p.sell} 金币</small></div><span class="qty">×${n}</span></div>`;
   }).join('');
 
   const pets=document.getElementById('petList');
@@ -1445,7 +1463,10 @@ function feedAnimal(id){
   const el=document.querySelector(`[data-animal="${id}"]`);
   if(el){ el.classList.add('feeding','fed'); el.querySelector('.bubble').textContent='好吃！'; }
   addLog(`喂养了${ANIMALS[a.type].name}`);
-  toast(`${ANIMALS[a.type].emoji} 吃饱啦，明天会有产出！`);
+  const od=nextOutlook(a.type,a.daysFed);
+  toast(od && od.soon
+    ? `${ANIMALS[a.type].emoji} 吃饱啦！点上方「结束今天」到下一天，可得 ${od.keys.map(k=>PRODUCTS[k].emoji+PRODUCTS[k].name).join(' + ')}`
+    : `${ANIMALS[a.type].emoji} 吃饱啦！${od?`这一轮不产出，${od.text}`:'明天有产出'}`);
   setTimeout(()=>{ renderAll(); },520);
 }
 /* 摸摸它：随机反应 + 加心情，纯互动彩蛋 */

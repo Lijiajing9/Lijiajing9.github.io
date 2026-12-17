@@ -630,7 +630,7 @@
     <span class="db-ic">🗓️</span>
     <div class="db-text">
       <b id="dayBarDay">现在：第 1 天</b>
-      <small>种田和养殖共用这个按钮：点一下作物长 1 天、牛羊结算一次产出。</small>
+      <small>种田和养殖共用这个按钮：点一下作物长 1 天、喂饱的牲畜结算一次产出。</small>
     </div>
     <button class="btn primary nextday" id="nextDayBtn">☀️ 结束第 1 天 → 进入第 2 天</button>
   </div>
@@ -687,7 +687,7 @@
   <div class="panel active" id="farm">
     <div class="card farm-top">
       <h2>🌱 我的农田 <span class="sub-note">点击地块播种 / 收割</span></h2>
-      <p class="hint">点空地块会弹出种子袋，选一种种子就种下；成熟后再点地块收割。点最上面「结束今天」推进一天：作物长 1 天、牛羊结算一次。成熟的田会发光哦 ✨</p>
+      <p class="hint">点空地块会弹出种子袋，选一种种子就种下；成熟后再点地块收割。点最上面「结束今天」推进一天：作物长 1 天、喂饱的牲畜结算一次。成熟的田会发光哦 ✨</p>
       <div class="stat-row">
         <div class="mini-stat">🌱 种子库存 <b id="farm-seedcount">0</b></div>
         <div class="mini-stat">🥕 收获作物 <b id="farm-cropcount">0</b></div>
@@ -745,17 +745,17 @@
   <div class="panel" id="animal">
     <div class="card">
       <h2>🐄 我的牲畜</h2>
-      <p class="hint">每天喂养一次饲料（饲料可在商店购买）。喂饱才会有产出：牛→牛奶/牛肉，羊→羊毛。点最上面「结束今天」推进一天，喂饱的牛羊就会结算产出。</p>
+      <p class="hint">每天喂养一次饲料（饲料可在商店购买）。喂饱才会有产出：🐄奶牛→每天牛奶、满5天牛肉；🐑绵羊→每2天羊毛、满4天羊肉；🐖小猪→满2天猪肉；🐔母鸡→每天鸡蛋、满4天鸡肉。点最上面「结束今天」推进一天，喂饱的牲畜就会结算产出。</p>
       <div class="stat-row">
         <div class="mini-stat">🌾 饲料 <b id="animal-feed">0</b></div>
         <div class="mini-stat">🐄 牲畜数 <b id="animal-count">0</b></div>
       </div>
       <div class="animal-list" id="animalList"></div>
-      <p style="margin-top:14px;color:var(--ink-3);font-size:.85rem">还没有牛羊？去 <a href="#" data-goto="shop" style="color:var(--green-deep)">官方商店 →</a> 购买。</p>
+      <p style="margin-top:14px;color:var(--ink-3);font-size:.85rem">还没有牲畜？去 <a href="#" data-goto="shop" style="color:var(--green-deep)">官方商店 →</a> 购买。</p>
     </div>
 
     <div class="card">
-      <h2>🥛 收获的畜产品</h2>
+      <h2>🥛 收获的畜产品（肉蛋奶）</h2>
       <div id="animalProducts"></div>
     </div>
 
@@ -918,16 +918,24 @@ function growDays(i, cropKey){
 }
 
 const ANIMALS = {
-  cow:   {name:'奶牛',   emoji:'🐄', cost:120, desc:'每天喂饲料产牛奶，喂满5天可收获牛肉'},
-  sheep: {name:'绵羊',   emoji:'🐑', cost:80,  desc:'每天喂饲料，每喂2天产一次羊毛'}
+  cow:     {name:'奶牛', emoji:'🐄', cost:120, desc:'每天喂饲料产牛奶，喂满5天可收获牛肉'},
+  sheep:   {name:'绵羊', emoji:'🐑', cost:80,  desc:'每喂2天产羊毛，喂满4天可收获羊肉'},
+  pig:     {name:'小猪', emoji:'🐖', cost:90,  desc:'每天喂饲料，每喂满2天可收获猪肉'},
+  chicken: {name:'母鸡', emoji:'🐔', cost:45,  desc:'每天喂饲料产鸡蛋，喂满4天可收获鸡肉'}
 };
 
 const PRODUCTS = {
-  milk:  {name:'牛奶', emoji:'🥛', sell:25},
-  wool:  {name:'羊毛', emoji:'🧶', sell:38},
-  beef:  {name:'牛肉', emoji:'🥩', sell:90}
+  milk:   {name:'牛奶', emoji:'🥛', sell:25},
+  wool:   {name:'羊毛', emoji:'🧶', sell:38},
+  beef:   {name:'牛肉', emoji:'🥩', sell:90},
+  mutton: {name:'羊肉', emoji:'🍖', sell:85},
+  pork:   {name:'猪肉', emoji:'🥓', sell:70},
+  egg:    {name:'鸡蛋', emoji:'🥚', sell:18},
+  chicken:{name:'鸡肉', emoji:'🍗', sell:65}
 };
 const PROD = Object.keys(PRODUCTS);
+/* 每种牲畜每天喂饱后必得的基础产出（兔子加成也按这个算） */
+const ANIMAL_MAIN = {cow:'milk', sheep:'wool', pig:'pork', chicken:'egg'};
 
 const PETS = {
   cat:     {name:'小猫', emoji:'🐱', cost:80,  desc:'陪伴加成：每天自动帮你喂1只动物'},
@@ -947,11 +955,15 @@ const RECIPES = [
   {name:'草莓奶昔',   need:['strawberry','milk'],               emoji:'🥤', sell:95},
   {name:'南瓜炖牛肉', need:['pumpkin','beef'],                  emoji:'🍲', sell:190},
   {name:'什锦烩菜',   need:['carrot','corn','tomato'],          emoji:'🍛', sell:120},
-  {name:'奶香南瓜派', need:['pumpkin','milk','strawberry'],     emoji:'🥧', sell:165}
+  {name:'奶香南瓜派', need:['pumpkin','milk','strawberry'],     emoji:'🥧', sell:165},
+  {name:'番茄炒蛋',   need:['tomato','egg'],                    emoji:'🍳', sell:55},
+  {name:'胡萝卜烧猪肉', need:['carrot','pork'],                 emoji:'🍖', sell:98},
+  {name:'番茄炖羊肉', need:['tomato','mutton'],                 emoji:'🍲', sell:128},
+  {name:'玉米鸡肉卷', need:['corn','chicken'],                  emoji:'🍗', sell:128}
 ];
 
-/* 可用食材 = 作物 + 畜产品（毛除外，羊毛不能吃） */
-const FOOD_KEYS = [...CRY, 'milk', 'beef'];
+/* 可用食材 = 作物 + 畜产品（羊毛不能吃） */
+const FOOD_KEYS = [...CRY, 'milk', 'beef', 'mutton', 'pork', 'egg', 'chicken'];
 const FOOD_NAME = k => CROPS[k]?.name || PRODUCTS[k]?.name || k;
 const FOOD_EMOJI = k => CROPS[k]?.emoji || PRODUCTS[k]?.emoji || '🍽️';
 
@@ -1337,21 +1349,31 @@ function nextDay(){
   if(S.pets.includes('dog')){ S.coins+=8; addLog('小狗看家，获得 8 金币'); }
   // 动物产出
   let produced=[];
+  const give=(k,n=1)=>{ S.products[k]=(S.products[k]||0)+n; produced.push(PRODUCTS[k].name); };
   S.animals.forEach(a=>{
     const wasFed = a.fedDay===S.day-1;
     if(wasFed){
+      a.daysFed++;
       if(a.type==='cow'){
-        S.products.milk=(S.products.milk||0)+1; produced.push('牛奶');
-        a.daysFed++;
-        if(a.daysFed%5===0){ S.products.beef=(S.products.beef||0)+1; produced.push('牛肉'); addLog('奶牛喂养满5天，收获牛肉 🥩'); }
-      }else{
-        a.daysFed++;
-        if(a.daysFed%2===0){ S.products.wool=(S.products.wool||0)+1; produced.push('羊毛'); }
+        // 奶牛：每天产牛奶，喂满5天额外收牛肉
+        give('milk');
+        if(a.daysFed%5===0){ give('beef'); addLog('奶牛喂养满5天，收获牛肉 🥩'); }
+      }else if(a.type==='sheep'){
+        // 绵羊：每2天产羊毛，喂满4天额外收羊肉
+        if(a.daysFed%2===0) give('wool');
+        if(a.daysFed%4===0){ give('mutton'); addLog('绵羊喂养满4天，收获羊肉 🍖'); }
+      }else if(a.type==='pig'){
+        // 小猪：每喂满2天收猪肉
+        if(a.daysFed%2===0) give('pork');
+      }else if(a.type==='chicken'){
+        // 母鸡：每天产鸡蛋，喂满4天额外收鸡肉
+        give('egg');
+        if(a.daysFed%4===0){ give('chicken'); addLog('母鸡喂养满4天，收获鸡肉 🍗'); }
       }
-      // 兔子概率加成
+      // 兔子概率加成：按这只动物的基础产出再多给 1 份
       if(S.pets.includes('rabbit') && Math.random()<0.35){
-        const extra=a.type==='cow'?'milk':'wool';
-        S.products[extra]=(S.products[extra]||0)+1; produced.push(PRODUCTS[extra].name+'(兔子加成)');
+        const extra=ANIMAL_MAIN[a.type];
+        if(extra){ S.products[extra]=(S.products[extra]||0)+1; produced.push(PRODUCTS[extra].name+'(兔子加成)'); }
       }
     }
     if(!wasFed) a.mood=Math.max(10,(a.mood??40)-22); // 饿一天心情下降
@@ -1397,7 +1419,7 @@ function renderAnimals(){
         <button class="btn amber sm" data-pet="${a.id}">🖐 摸摸它</button>
       </div>
     </div>`;
-  }).join('') : '<p style="color:var(--ink-3)">还没有牲畜，去商店买一头吧 🐄</p>';
+  }).join('') : '<p style="color:var(--ink-3)">还没有牲畜，去商店买一只吧 🐄🐑🐖🐔</p>';
   list.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>feedAnimal(+b.dataset.feed));
   list.querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>petAnimal(+b.dataset.pet));
 
@@ -1527,8 +1549,9 @@ function createDish(ings){
   const suffixes=['烩','小炒','拼盘','浓汤','盛宴','炒饭','焖锅','大餐'];
   // 评分：食材数量 + 稀有度 + 是否有肉/奶
   let score=ings.length*2;
-  ings.forEach(k=>{ if(['beef','pumpkin','strawberry'].includes(k)) score+=2; });
-  if(ings.includes('beef')) score+=2;
+  const MEATS=['beef','mutton','pork','chicken'];
+  ings.forEach(k=>{ if([...MEATS,'pumpkin','strawberry'].includes(k)) score+=2; });
+  if(ings.some(k=>MEATS.includes(k))) score+=2;
   score=Math.min(5,Math.max(1,Math.round(score/2)));
   const stars='⭐'.repeat(score)+'☆'.repeat(5-score);
   const main=ings[Math.floor(Math.random()*ings.length)];
@@ -1571,7 +1594,7 @@ function renderShop(){
   // 基础购买
   const base=[
     ...CRY.map(k=>({type:'seed',key:k,ic:CROPS[k].emoji,name:CROPS[k].name+'种子',desc:`${CROPS[k].growDays}天成熟，售${CROPS[k].sell}`,cost:CROPS[k].seedCost})),
-    {type:'feed',key:'feed',ic:'🌾',name:'饲料',desc:'喂养牛羊必备',cost:5},
+    {type:'feed',key:'feed',ic:'🌾',name:'饲料',desc:'喂养牲畜必备',cost:5},
     ...Object.keys(ANIMALS).map(k=>({type:'animal',key:k,ic:ANIMALS[k].emoji,name:ANIMALS[k].name,desc:ANIMALS[k].desc,cost:ANIMALS[k].cost}))
   ];
   document.getElementById('buyBase').innerHTML=base.map(it=>`

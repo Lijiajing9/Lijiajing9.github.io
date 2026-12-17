@@ -130,8 +130,10 @@
   .card h3{font-size:1rem;margin:18px 0 10px}
 
   /* 田地 */
-  .farm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .farm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:640px;margin:0 auto}
   @media(max-width:560px){.farm-grid{grid-template-columns:repeat(2,1fr)}}
+  /* 手机上顶栏不再吸顶（原来占掉近 1/3 屏幕），往下滑时把画面让给农田 */
+  @media(max-width:640px){.topbar{position:relative}}
   .plot{
     aspect-ratio:1;border-radius:14px;border:2px solid #f7e3b8;
     background:linear-gradient(160deg,#fffaf0,#fde9c8);
@@ -322,6 +324,71 @@
     background:var(--green-bg);border-radius:12px;padding:10px 16px;font-size:.85rem;color:var(--green-deep);
   }
   .mini-stat b{font-size:1.1rem}
+
+  /* ===== 我的农田：顶部操作条 + 可展开的功能抽屉 ===== */
+  .farm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  .farm-head h2{margin:0}
+  .farm-head .sub-note{font-size:.8rem;font-weight:400;color:var(--ink-3)}
+  .farm-head .nextday{
+    padding:11px 22px;font-size:.95rem;border-radius:999px;white-space:nowrap;
+    box-shadow:0 10px 18px -10px #b26a00;
+  }
+  .chip-btn{
+    font-family:inherit;cursor:pointer;border:1px dashed #f0c36a;background:#fff;color:var(--green-deep);
+    border-radius:999px;padding:8px 15px;font-size:.83rem;font-weight:700;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease;
+  }
+  .chip-btn:hover{background:var(--green-bg);border-color:var(--green);transform:translateY(-1px)}
+  .seed-current{
+    margin:14px 0 0;font-size:.84rem;color:var(--ink-2);background:var(--green-bg);
+    border:1px dashed #ecd9a8;border-radius:10px;padding:8px 14px;line-height:1.75;
+  }
+  .seed-current b{color:var(--green-deep)}
+  .seed-current .tip{color:var(--ink-3)}
+
+  /* 折叠抽屉 */
+  .fold{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden;
+  }
+  .fold summary{
+    list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;
+    padding:14px 20px;user-select:none;transition:background .15s ease;
+  }
+  .fold summary::-webkit-details-marker{display:none}
+  .fold summary:hover{background:var(--green-bg)}
+  .fold .f-ic{
+    width:38px;height:38px;flex:none;border-radius:12px;background:var(--green-bg);
+    display:flex;align-items:center;justify-content:center;font-size:1.15rem;
+  }
+  .fold.soil .f-ic{background:#fff3d6}
+  .fold.log .f-ic{background:#f2ede2}
+  .fold .f-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .fold .f-main b{font-size:1rem;color:var(--ink)}
+  .fold .f-main small{font-size:.78rem;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fold .f-toggle{
+    flex:none;font-size:.78rem;font-weight:700;color:var(--green-deep);
+    background:var(--green-bg);border:1px solid #f0d9a6;border-radius:999px;padding:3px 12px;
+  }
+  .fold .f-toggle::after{content:"展开 ▾"}
+  .fold[open] .f-toggle::after{content:"收起 ▴"}
+  .fold.soil .f-toggle{color:#9a5b00;background:#fff3d6;border-color:#f3d9a4}
+  .fold.log .f-toggle{color:#7a6340;background:#f2ede2;border-color:#e4d9c2}
+  .fold-body{padding:14px 20px 20px;border-top:1px dashed var(--line);animation:foldIn .22s ease}
+  @keyframes foldIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .fold-body .hint{font-size:.84rem;color:var(--ink-3);margin:0 0 12px;line-height:1.75}
+  .fold-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .fold-head .hint{margin:0;flex:1;min-width:180px}
+  .fold-foot{margin-top:12px;text-align:right}
+  .shop-item.picked{border-color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green);background:var(--green-bg)}
+  @media(max-width:560px){
+    .farm-head{align-items:stretch}
+    .farm-head .nextday{width:100%;padding:12px 18px;font-size:1rem}
+    .fold summary{padding:12px 14px;gap:10px}
+    .fold-body{padding:12px 14px 16px}
+    .seed-current .tip{display:block}
+  }
+
   .back-link{
     display:inline-block;margin:22px 0 0;color:var(--green-deep);text-decoration:none;font-size:.9rem;
   }
@@ -442,40 +509,63 @@
 
   <!-- ============ 农场 ============ -->
   <div class="panel active" id="farm">
-    <div class="card">
-      <h2>🌱 我的农田 <span style="font-size:.8rem;font-weight:400;color:var(--ink-3)">（点击地块操作）</span></h2>
-      <p class="hint">播种 → 等待成熟（点"结束今天"推进时间）→ 收割。成熟的田会发光哦 ✨</p>
+    <div class="card farm-top">
+      <div class="farm-head">
+        <h2>🌱 我的农田 <span class="sub-note">点击地块播种 / 收割</span></h2>
+        <button class="btn primary nextday" id="nextDayBtn">☀️ 结束今天 · 进入下一天</button>
+      </div>
+      <p class="hint">点空地块播种，成熟后再点地块收割；点右上角「结束今天」推进一天：作物长 1 天、牛羊结算一次。成熟的田会发光哦 ✨</p>
       <div class="stat-row">
         <div class="mini-stat">🌱 种子库存 <b id="farm-seedcount">0</b></div>
         <div class="mini-stat">🥕 收获作物 <b id="farm-cropcount">0</b></div>
+        <button type="button" class="chip-btn" data-goto="shop">🛒 去买种子 / 饲料 →</button>
       </div>
       <div class="farm-grid" id="farmGrid"></div>
+      <p class="seed-current">当前选的种子：<b id="seedCurrent">🥕 胡萝卜</b><span class="tip">　想换种子或补货？在下面「播种选种子」里挑，或直接去商店买。</span></p>
     </div>
 
-    <div class="card">
-      <h2>🪴 土地升级</h2>
-      <p class="hint">土越好，收成越多、成熟越快。用金币逐级升级：普通土 → 黑土地 → 红土地 → 紫土地。升级后正在生长的作物也会立刻加速成熟！</p>
-      <div class="soil-legend" id="soilLegend"></div>
-      <div id="soilUpgrade"></div>
-    </div>
+    <!-- ===== 我的农田下面的功能：都能收起 / 展开 ===== -->
+    <details class="fold seed" id="foldSeed" open>
+      <summary>
+        <span class="f-ic">🌱</span>
+        <span class="f-main"><b>播种选种子</b><small id="foldSeedSub">选好种子后，点上面空地就能播种</small></span>
+        <span class="f-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="fold-body">
+        <div class="fold-head">
+          <p class="hint">选一种种子，再点上面的空地播种。种子用完了就去商店补货。</p>
+          <button type="button" class="btn amber sm" data-goto="shop">🛒 去商店买种子 →</button>
+        </div>
+        <div class="shop-grid" id="seedPicker"></div>
+      </div>
+    </details>
 
-    <div class="card">
-      <h2>🛒 播种</h2>
-      <p class="hint">选择一种种子，再点上面的空地播种。种子不足就去商店买。</p>
-      <div class="shop-grid" id="seedPicker"></div>
-    </div>
+    <details class="fold soil" id="foldSoil">
+      <summary>
+        <span class="f-ic">🪴</span>
+        <span class="f-main"><b>土地升级</b><small id="foldSoilSub">普通土 → 黑土地 → 红土地 → 紫土地</small></span>
+        <span class="f-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="fold-body">
+        <p class="hint">土越好，收成越多、成熟越快。用金币逐级升级：普通土 → 黑土地 → 红土地 → 紫土地。升级后正在生长的作物也会立刻加速成熟！</p>
+        <div class="soil-legend" id="soilLegend"></div>
+        <div id="soilUpgrade"></div>
+      </div>
+    </details>
 
-    <div class="card">
-      <h2>🗓️ 时间控制</h2>
-      <p class="hint">每点一次"结束今天"，作物长大 1 天、牛羊完成一次产出判定。这是游戏的核心节奏。</p>
-      <button class="btn primary" id="nextDayBtn">☀️ 结束今天，进入下一天</button>
-      <button class="btn ghost" id="resetBtn" style="margin-left:8px">🔄 重开农场</button>
-    </div>
-
-    <div class="card">
-      <h2>📜 农场日志</h2>
-      <div class="log" id="farmLog"></div>
-    </div>
+    <details class="fold log" id="foldLog">
+      <summary>
+        <span class="f-ic">📜</span>
+        <span class="f-main"><b>农场日志</b><small id="foldLogSub">还没有记录</small></span>
+        <span class="f-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="fold-body">
+        <div class="log" id="farmLog"></div>
+        <div class="fold-foot">
+          <button class="btn ghost sm" id="resetBtn">🔄 重开农场（清空当前进度）</button>
+        </div>
+      </div>
+    </details>
   </div>
 
   <!-- ============ 养殖 ============ -->
@@ -747,6 +837,8 @@ function renderStats(){
   const level = 1 + (S.decorations||[]).reduce((a,d)=>a+(DECOS[d]?.lv||0),0);
   document.getElementById('s-level').textContent = level;
   document.getElementById('s-farmer').textContent = farmerLabel();
+  const nd=document.getElementById('nextDayBtn');
+  if(nd) nd.textContent=`☀️ 结束第 ${S.day} 天 · 进入第 ${S.day+1} 天`;
 }
 /* ---- 我的农场主 ---- */
 function renderProfile(){
@@ -796,6 +888,8 @@ function renderLog(){
   const box=document.getElementById('farmLog');
   box.innerHTML = S.log.length ? S.log.map(l=>`<div><span class="daytag">第${l.day}天</span>${l.text}</div>`).join('')
                                 : '<div style="color:var(--ink-3)">还没有记录，去种种田吧～</div>';
+  const sub=document.getElementById('foldLogSub');
+  if(sub) sub.textContent = S.log.length ? `共 ${S.log.length} 条记录 · 最近：${S.log[S.log.length-1].text.slice(0,16)}` : '还没有记录，去种种田吧';
 }
 
 /* ---- 农场 ---- */
@@ -834,19 +928,28 @@ function renderFarm(){
 
   const picker=document.getElementById('seedPicker');
   picker.innerHTML=CRY.map(k=>{
-    const c=CROPS[k];
-    return `<div class="shop-item">
+    const c=CROPS[k], have=S.seeds[k]||0, on=selectedSeed===k;
+    return `<div class="shop-item${on&&have>0?' picked':''}">
       <div class="ic">${c.emoji}</div><b>${c.name}种子</b>
-      <div class="desc">库存 ${S.seeds[k]||0} · ${c.growDays}天成熟</div>
-      <button class="btn ${S.seeds[k]>0?'primary':'ghost'} sm" ${S.seeds[k]>0?'':'disabled'} data-seed="${k}">选择播种</button>
+      <div class="desc">库存 ${have} · ${c.growDays}天成熟</div>
+      ${have>0
+        ? `<button class="btn ${on?'primary':'ghost'} sm" data-seed="${k}">${on?'✓ 已选择':'选择播种'}</button>`
+        : `<button class="btn amber sm" data-goto="shop">🛒 去商店买 →</button>`}
     </div>`;
   }).join('');
   picker.querySelectorAll('[data-seed]').forEach(b=>b.onclick=()=>{
     selectedSeed=b.dataset.seed;
+    renderFarm();
     toast(`已选择 ${CROPS[selectedSeed].name}种子，点空地播种 🌱`);
-    document.querySelectorAll('[data-seed]').forEach(x=>x.classList.remove('primary'));
-    b.classList.add('primary');
   });
+  // 当前种子提示 + 抽屉摘要
+  const curSeed=document.getElementById('seedCurrent');
+  if(curSeed) curSeed.textContent=`${CROPS[selectedSeed].emoji} ${CROPS[selectedSeed].name}种子（库存 ${S.seeds[selectedSeed]||0}）`;
+  const seedSub=document.getElementById('foldSeedSub');
+  if(seedSub){
+    const totalSeeds=CRY.reduce((a,k)=>a+(S.seeds[k]||0),0);
+    seedSub.textContent=`当前选：${CROPS[selectedSeed].name} · 共有 ${totalSeeds} 包种子`;
+  }
 }
 /* ---- 土地升级 ---- */
 function renderSoilUpgrade(){
@@ -872,6 +975,18 @@ function renderSoilUpgrade(){
     </div>`;
   }).join('');
   box.querySelectorAll('[data-upsoil]').forEach(b=>b.onclick=()=>upgradeSoil(+b.dataset.upsoil));
+  const sub=document.getElementById('foldSoilSub');
+  if(sub){
+    const up=S.soils.filter(k=>k!=='normal').length;
+    if(up===S.soils.length){ sub.textContent=`9 / 9 块都已是最高级紫土地 💜`; }
+    else{
+      const can=S.soils.filter(k=>{
+        const idx=SOIL_ORDER.indexOf(k), nx=SOIL_ORDER[idx+1];
+        return nx && S.coins>=SOILS[nx].cost;
+      }).length;
+      sub.textContent=`已升级 ${up} / 9 块${can?` · 现在买得起 ${can} 块的升级`:' · 攒金币就能继续升'}`;
+    }
+  }
 }
 function upgradeSoil(i){
   const k=S.soils[i], idx=SOIL_ORDER.indexOf(k), next=SOIL_ORDER[idx+1];
@@ -1260,9 +1375,12 @@ document.getElementById('tabs').addEventListener('click',e=>{
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.getElementById(b.dataset.tab).classList.add('active');
 });
-document.querySelectorAll('[data-goto]').forEach(a=>a.onclick=e=>{
+/* 任何带 data-goto 的元素（含后面动态生成的"去商店买"按钮）都能跳到对应功能区 */
+document.addEventListener('click', e=>{
+  const a=e.target.closest('[data-goto]'); if(!a) return;
   e.preventDefault();
-  document.querySelector(`#tabs button[data-tab="${a.dataset.goto}"]`).click();
+  const t=document.querySelector(`#tabs button[data-tab="${a.dataset.goto}"]`);
+  if(t) t.click();
 });
 /* 黄色箭头 + 黄色卡通滑块：左右翻动/拖动查看全部功能区 */
 (function(){

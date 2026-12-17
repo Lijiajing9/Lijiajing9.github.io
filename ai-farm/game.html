@@ -492,6 +492,97 @@
   .farmer-card small{display:block;color:var(--ink-3);font-size:.72rem;line-height:1.35;margin-top:2px}
   .farmer-card .tick{display:none;color:var(--green-deep);font-weight:800;font-size:.75rem;margin-top:4px}
   .farmer-card.selected .tick{display:block}
+
+  /* ===== 顶部共用「进入下一天」操作条（农田 / 牲畜养殖都显示） ===== */
+  .day-bar{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    background:linear-gradient(120deg,#fff8e7,#fffdf7);border:1px solid #f0d49a;border-radius:16px;
+    padding:12px 16px;margin:0 0 16px;box-shadow:0 6px 16px -12px rgba(178,106,0,.5);
+  }
+  .day-bar.hide{display:none}
+  .day-bar .db-ic{
+    width:40px;height:40px;flex:none;border-radius:12px;background:#fff3d6;
+    display:flex;align-items:center;justify-content:center;font-size:1.25rem;
+  }
+  .day-bar .db-text{flex:1;min-width:180px;display:flex;flex-direction:column;gap:1px}
+  .day-bar .db-text b{font-size:.95rem;color:var(--ink)}
+  .day-bar .db-text small{font-size:.76rem;color:var(--ink-3);line-height:1.55}
+  .day-bar .nextday{
+    padding:10px 20px;font-size:.92rem;border-radius:999px;white-space:nowrap;
+    box-shadow:0 8px 16px -10px #b26a00;
+  }
+  @media(max-width:560px){
+    .day-bar{padding:10px 12px;gap:8px}
+    .day-bar .db-text small{display:none}
+    .day-bar .nextday{width:100%;padding:11px 16px;font-size:.95rem}
+  }
+
+  /* ===== 我的小花园（装饰 + 宠物安置处） ===== */
+  .garden-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+  .garden-head h2{margin:0}
+  .garden-lv{
+    font-size:.82rem;font-weight:700;color:var(--green-deep);background:var(--green-bg);
+    border:1px solid #f0d49a;border-radius:999px;padding:3px 13px;white-space:nowrap;
+  }
+  .garden-lv b{font-size:1rem}
+  .garden{
+    position:relative;margin-top:12px;border-radius:18px;overflow:hidden;
+    border:1.5px solid #ecd39a;padding:12px 12px 14px;
+    background:linear-gradient(180deg,#fff9e6 0%,#fff2cf 45%,#f2e2ac 45%,#e8d28c 100%);
+    box-shadow:inset 0 2px 10px rgba(180,120,0,.1);
+  }
+  .g-sun{position:absolute;left:14px;top:8px;font-size:1.5rem;animation:sunFloat 4s ease-in-out infinite;z-index:1}
+  .g-cloud{position:absolute;top:10px;font-size:1.1rem;opacity:.8;z-index:1;animation:cloudDrift 9s ease-in-out infinite alternate}
+  .g-cloud.c1{left:44%}
+  .g-cloud.c2{right:12%;top:22px;font-size:.92rem;animation-delay:-3s}
+  @keyframes sunFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(8deg)}}
+  @keyframes cloudDrift{from{transform:translateX(-10px)}to{transform:translateX(14px)}}
+  .g-row{position:relative;z-index:2;display:grid;gap:8px}
+  .g-row.deco-row{grid-template-columns:repeat(4,1fr);margin-top:34px}
+  .g-row.pet-row{grid-template-columns:repeat(3,1fr);margin-top:10px;padding:0 11%}
+  .g-slot{
+    position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;
+    padding:8px 4px 7px;border-radius:14px;cursor:pointer;font-family:inherit;
+    background:rgba(255,255,255,.5);border:1.5px dashed rgba(178,106,0,.38);color:var(--ink);
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease;
+  }
+  .g-slot:hover{transform:translateY(-2px);background:#fffdf5;border-color:var(--green)}
+  .g-slot.owned{
+    background:#fffdf7;border-style:solid;border-color:#f0d49a;
+    box-shadow:0 6px 14px -10px rgba(178,106,0,.55);
+  }
+  .g-slot .g-emoji{font-size:2.15rem;line-height:1.15;filter:drop-shadow(0 3px 2px rgba(120,80,0,.18));display:block}
+  .g-slot:not(.owned) .g-emoji{filter:grayscale(1);opacity:.32}
+  .g-slot .g-name{font-size:.8rem;font-weight:700;line-height:1.35}
+  .g-slot .g-sub{font-size:.68rem;color:var(--ink-3);line-height:1.35;text-align:center}
+  .g-slot .g-lv{
+    position:absolute;top:-8px;right:-3px;font-size:.66rem;font-weight:800;color:#fff;
+    background:linear-gradient(120deg,var(--green),#e07a2f);border-radius:999px;padding:1px 7px;
+    box-shadow:0 3px 6px -3px rgba(178,106,0,.6);
+  }
+  .g-slot.pet.owned .g-emoji{animation:petBob 2.8s ease-in-out infinite}
+  .g-row.pet-row .g-slot:nth-child(2).owned .g-emoji{animation-delay:-.9s}
+  .g-row.pet-row .g-slot:nth-child(3).owned .g-emoji{animation-delay:-1.7s}
+  @keyframes petBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-4deg)}}
+  .g-slot.deco.owned[data-gitem="deco|windmill"] .g-emoji{animation:windSway 3.2s ease-in-out infinite;transform-origin:50% 90%}
+  @keyframes windSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+  .g-slot.jump .g-emoji{animation:gJump .55s cubic-bezier(.3,1.4,.5,1)!important}
+  @keyframes gJump{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-12px) scale(1.16) rotate(-6deg)}70%{transform:translateY(0) scale(.96)}100%{transform:none}}
+  .garden-tip{
+    margin:12px 0 0;font-size:.85rem;color:var(--ink-2);line-height:1.85;
+    background:var(--green-bg);border:1px dashed #ecd9a8;border-radius:12px;padding:9px 14px;
+  }
+  .garden-tip b{color:var(--green-deep)}
+  .garden-tip a{color:var(--green-deep);font-weight:700}
+  @media(max-width:560px){
+    .g-row{padding:0 6%}
+    .g-slot{padding:7px 2px 6px}
+    .g-slot .g-emoji{font-size:1.85rem}
+    .garden{padding:10px 8px 12px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .g-sun,.g-cloud,.g-slot .g-emoji{animation:none!important}
+  }
 </style>
 </head>
 <body>
@@ -528,6 +619,16 @@
     <div class="ts-track" id="tsTrack"><div class="ts-thumb" id="tsThumb"></div></div>
   </div>
 
+  <!-- 顶部共用「进入下一天」操作条：农田、牲畜养殖两个面板都显示 -->
+  <div class="day-bar" id="dayBar">
+    <span class="db-ic">🗓️</span>
+    <div class="db-text">
+      <b id="dayBarDay">现在：第 1 天</b>
+      <small>种田和养殖共用这个按钮：点一下作物长 1 天、牛羊结算一次产出。</small>
+    </div>
+    <button class="btn primary nextday" id="nextDayBtn">☀️ 结束第 1 天 → 进入第 2 天</button>
+  </div>
+
   <!-- ============ 我的农场主 ============ -->
   <div class="panel" id="profile">
     <div class="card">
@@ -554,6 +655,16 @@
     </div>
 
     <div class="card">
+      <div class="garden-head">
+        <h2>🏡 我的小花园 <span class="garden-lv">农场等级 <b id="g-level">1</b></span></h2>
+        <button type="button" class="btn amber sm" data-goto="shop">🛒 去商店添置装饰 / 宠物 →</button>
+      </div>
+      <p class="hint">在商店买的装饰和宠物都会被「安置」到这片小花园里。农场等级就靠装饰升级（木栅栏 +1 / 风车 +2 / 池塘 +3 / 谷仓 +5）；点一点花园里的它们，看看各自的本领。</p>
+      <div class="garden" id="garden" aria-label="我的小花园"></div>
+      <p class="garden-tip" id="gardenTip" aria-live="polite">🌱 小花园正在等第一批居民……</p>
+    </div>
+
+    <div class="card">
       <h2>📊 我的农场成绩单</h2>
       <div class="stat-row">
         <div class="mini-stat">💰 累计赚取 <b id="p-earned">0</b></div>
@@ -569,11 +680,8 @@
   <!-- ============ 农场 ============ -->
   <div class="panel active" id="farm">
     <div class="card farm-top">
-      <div class="farm-head">
-        <h2>🌱 我的农田 <span class="sub-note">点击地块播种 / 收割</span></h2>
-        <button class="btn primary nextday" id="nextDayBtn">☀️ 结束今天 · 进入下一天</button>
-      </div>
-      <p class="hint">点空地块会弹出种子袋，选一种种子就种下；成熟后再点地块收割。点右上角「结束今天」推进一天：作物长 1 天、牛羊结算一次。成熟的田会发光哦 ✨</p>
+      <h2>🌱 我的农田 <span class="sub-note">点击地块播种 / 收割</span></h2>
+      <p class="hint">点空地块会弹出种子袋，选一种种子就种下；成熟后再点地块收割。点最上面「结束今天」推进一天：作物长 1 天、牛羊结算一次。成熟的田会发光哦 ✨</p>
       <div class="stat-row">
         <div class="mini-stat">🌱 种子库存 <b id="farm-seedcount">0</b></div>
         <div class="mini-stat">🥕 收获作物 <b id="farm-cropcount">0</b></div>
@@ -631,7 +739,7 @@
   <div class="panel" id="animal">
     <div class="card">
       <h2>🐄 我的牲畜</h2>
-      <p class="hint">每天喂养一次饲料（饲料可在商店购买）。喂饱才会有产出：牛→牛奶/牛肉，羊→羊毛。</p>
+      <p class="hint">每天喂养一次饲料（饲料可在商店购买）。喂饱才会有产出：牛→牛奶/牛肉，羊→羊毛。点最上面「结束今天」推进一天，喂饱的牛羊就会结算产出。</p>
       <div class="stat-row">
         <div class="mini-stat">🌾 饲料 <b id="animal-feed">0</b></div>
         <div class="mini-stat">🐄 牲畜数 <b id="animal-count">0</b></div>
@@ -702,7 +810,7 @@
 
     <div class="card">
       <h2>🐶 宠物 & 装饰</h2>
-      <p class="hint"><strong>农场等级怎么升？</strong>初始 1 级，每买一件装饰就按它的等级加成往上加：🪵木栅栏 +1、🏚️风车 +2、💧池塘 +3、🏡谷仓 +5（可叠加）。宠物则提供自动加成，不影响等级。</p>
+      <p class="hint"><strong>农场等级怎么升？</strong>初始 1 级，每买一件装饰就按它的等级加成往上加：🪵木栅栏 +1、🏚️风车 +2、💧池塘 +3、🏡谷仓 +5（可叠加）。宠物则提供自动加成，不影响等级。买到的装饰和宠物都会出现在「我的农场主 · 小花园」里。</p>
       <div class="shop-grid" id="buyExtras"></div>
       <div id="ownedExtras" style="margin-top:16px"></div>
     </div>
@@ -902,8 +1010,16 @@ function money(n){ return n.toLocaleString('zh-CN'); }
    渲染
    ========================================================= */
 function renderAll(){
-  renderStats(); renderProfile(); renderFarm(); renderSoilUpgrade(); renderAnimals(); renderCook(); renderShop(); renderAssistant(); renderLog();
+  renderStats(); renderProfile(); renderGarden(); renderFarm(); renderSoilUpgrade(); renderAnimals(); renderCook(); renderShop(); renderAssistant(); renderLog();
+  updateDayBar();
   saveGame();
+}
+/* 只有「我的农田」「牲畜养殖」两个面板显示顶部的进入下一天操作条 */
+function updateDayBar(){
+  const bar=document.getElementById('dayBar');
+  if(!bar) return;
+  const p=document.querySelector('.panel.active');
+  bar.classList.toggle('hide', !(p && (p.id==='farm' || p.id==='animal')));
 }
 function farmerAvatar(){ return FARMERS.find(f=>f.id===S.farmer?.avatar) || FARMERS[0]; }
 function farmerLabel(){
@@ -917,7 +1033,9 @@ function renderStats(){
   document.getElementById('s-level').textContent = level;
   document.getElementById('s-farmer').textContent = farmerLabel();
   const nd=document.getElementById('nextDayBtn');
-  if(nd) nd.textContent=`☀️ 结束第 ${S.day} 天 · 进入第 ${S.day+1} 天`;
+  if(nd) nd.textContent=`☀️ 结束第 ${S.day} 天 → 进入第 ${S.day+1} 天`;
+  const bd=document.getElementById('dayBarDay');
+  if(bd) bd.textContent=`现在：第 ${S.day} 天 · 种子袋 ${Object.values(S.seeds).reduce((a,b)=>a+b,0)} 包 · 牲畜 ${S.animals.length} 只`;
 }
 /* ---- 我的农场主 ---- */
 function renderProfile(){
@@ -946,6 +1064,61 @@ function renderProfile(){
   document.getElementById('p-dishes').textContent=Object.keys(S.dishes).length;
   document.getElementById('p-level').textContent=levelOf();
 }
+/* ---- 我的小花园：把买到的装饰和宠物安置在这里，等级也来自装饰 ---- */
+function renderGarden(){
+  const box=document.getElementById('garden');
+  if(!box) return;
+  const decos=Object.keys(DECOS).map(k=>{
+    const d=DECOS[k], own=S.decorations.includes(k);
+    return `<button type="button" class="g-slot deco${own?' owned':''}" ${own?`data-gitem="deco|${k}"`:'data-goto="shop"'} title="${own?d.desc:`${d.name} · 商店 ${d.cost} 金币`}">
+      ${own?`<span class="g-lv">+${d.lv}</span>`:''}
+      <span class="g-emoji" aria-hidden="true">${d.emoji}</span>
+      <span class="g-name">${d.name}</span>
+      <span class="g-sub">${own?`等级 +${d.lv}`:`未安置 · 💰${d.cost}`}</span>
+    </button>`;
+  }).join('');
+  const pets=Object.keys(PETS).map(k=>{
+    const p=PETS[k], own=S.pets.includes(k);
+    return `<button type="button" class="g-slot pet${own?' owned':''}" ${own?`data-gitem="pet|${k}"`:'data-goto="shop"'} title="${own?p.desc:`${p.name} · 商店 ${p.cost} 金币`}">
+      <span class="g-emoji" aria-hidden="true">${own?p.emoji:'🐾'}</span>
+      <span class="g-name">${p.name}</span>
+      <span class="g-sub">${own?'已领养 🐾':`未领养 · 💰${p.cost}`}</span>
+    </button>`;
+  }).join('');
+  box.innerHTML=`
+    <span class="g-sun" aria-hidden="true">☀️</span>
+    <span class="g-cloud c1" aria-hidden="true">☁️</span>
+    <span class="g-cloud c2" aria-hidden="true">☁️</span>
+    <div class="g-row deco-row">${decos}</div>
+    <div class="g-row pet-row">${pets}</div>`;
+  const lv=levelOf();
+  const lvb=document.getElementById('g-level');
+  if(lvb) lvb.textContent=lv;
+  const tip=document.getElementById('gardenTip');
+  if(!tip) return;
+  const ownedN=S.decorations.length, petN=S.pets.length;
+  const nextDeco=Object.keys(DECOS).filter(k=>!S.decorations.includes(k)).sort((a,b)=>DECOS[a].cost-DECOS[b].cost)[0];
+  if(!ownedN && !petN){
+    tip.innerHTML='🌱 小花园还空荡荡的…… 去商店买装饰和宠物吧，买回来它们就会立刻被安置到这里，农场等级也跟着升级。';
+  }else{
+    tip.innerHTML=`🏡 已安置 <b>${ownedN}</b> 件装饰、<b>${petN}</b> 只宠物，农场等级 <b>${lv}</b> 级`
+      +(nextDeco?` · 下一件：${DECOS[nextDeco].emoji} ${DECOS[nextDeco].name}（💰${DECOS[nextDeco].cost}，等级 +${DECOS[nextDeco].lv}）`:' · 装饰全齐啦，等级封顶 🎉')
+      +'<br>点一点花园里的装饰或宠物，看看它的本领。';
+  }
+}
+/* 点花园里已安置的物品：抖一抖 + 在下方提示条里介绍它的本领 */
+document.getElementById('garden').addEventListener('click',e=>{
+  const b=e.target.closest('[data-gitem]'); if(!b) return;
+  const [kind,key]=b.dataset.gitem.split('|');
+  const tip=document.getElementById('gardenTip');
+  if(tip){
+    const d=kind==='deco'?DECOS[key]:PETS[key];
+    tip.innerHTML=`<b>${kind==='deco'?'装饰':'宠物'}</b> ${d.emoji} ${d.name}：${d.desc}`
+      +(kind==='deco'?`（农场等级 +${d.lv}）`:'');
+  }
+  b.classList.remove('jump'); void b.offsetWidth; b.classList.add('jump');
+  setTimeout(()=>b.classList.remove('jump'),600);
+});
 function levelOf(){ return 1 + (S.decorations||[]).reduce((a,d)=>a+(DECOS[d]?.lv||0),0); }
 function saveNickname(){
   const input=document.getElementById('nicknameInput');
@@ -1449,8 +1622,10 @@ function buyItem(type,key){
   else if(type==='deco'){ if(S.decorations.includes(key)){toast('已经有了');return;} S.decorations.push(key); }
   addLog(`购买${label}，花费 ${cost} 金币`);
   if(type==='deco'){
-    toast(`🏡 买到了${label}！农场等级升到 ${levelOf()} 级 ⬆️`);
+    toast(`🏡 买到了${label}！已安置到「我的农场主 · 小花园」，农场等级升到 ${levelOf()} 级 ⬆️`);
     addLog(`装饰加成生效，农场等级提升到 ${levelOf()} 级`);
+  }else if(type==='pet'){
+    toast(`🐾 领养了${label}！已安置到「我的农场主 · 小花园」`);
   }else if(type==='seed'){
     toast(`🛒 买到了${label}！去农田点一块空地，就能从种子袋里选它种下 ${CROPS[key].emoji}`);
   }else{
@@ -1503,6 +1678,8 @@ document.getElementById('tabs').addEventListener('click',e=>{
   b.classList.add('active');
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.getElementById(b.dataset.tab).classList.add('active');
+  /* 顶部的「进入下一天」只在农田 / 牲畜养殖显示 */
+  if(typeof updateDayBar==='function') updateDayBar();
 });
 /* 任何带 data-goto 的元素（含后面动态生成的"去商店买"按钮）都能跳到对应功能区 */
 document.addEventListener('click', e=>{

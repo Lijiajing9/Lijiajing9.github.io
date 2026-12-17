@@ -161,9 +161,89 @@
   }
   footer a{color:var(--ink);border-bottom:1px dashed var(--ink-3);text-decoration:none}
 
+  /* ============ 自我介绍：翻面档案卡 + 标签互动 ============ */
+  .about-grid{display:grid;grid-template-columns:320px 1fr;gap:26px;align-items:start}
+  .flip-wrap{perspective:1200px;height:430px}
+  .flip{
+    position:relative;width:100%;height:100%;cursor:pointer;outline:none;
+    transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.7,.2,1);
+  }
+  .flip.open{transform:rotateY(180deg)}
+  .flip:focus-visible .face{box-shadow:0 0 0 3px rgba(20,20,20,.25),4px 5px 0 rgba(20,20,20,.1)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:#fff;border:1.5px solid var(--ink);border-radius:4px;padding:26px 24px;
+    box-shadow:4px 5px 0 rgba(20,20,20,.1);
+  }
+  .face.front{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .face.back{transform:rotateY(180deg);display:flex;flex-direction:column;text-align:left;padding-bottom:46px}
+  .face .tape{width:84px;height:24px;top:-13px;left:24px}
+  .face .tape.r{left:auto;right:24px}
+  .avatar-line{
+    width:112px;height:112px;border:2px solid var(--ink);border-radius:50% 47% 52% 48%;
+    display:flex;align-items:center;justify-content:center;background:#fff;
+    transform:rotate(-2deg);margin-bottom:16px;
+  }
+  .id-name{font-size:1.5rem;font-weight:700;letter-spacing:.16em}
+  .id-role{font-size:.88rem;color:var(--ink-2);margin-top:6px;letter-spacing:.04em}
+  .id-rule{width:44px;border-top:1.5px solid var(--ink);margin:14px 0 12px;transform:rotate(-2deg)}
+  .id-fields{font-size:.82rem;color:var(--ink-2);line-height:2;letter-spacing:.02em}
+  .id-fields b{color:var(--ink-3);font-weight:400;margin-right:6px}
+  .flip-hint{
+    position:absolute;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap;
+    font-size:.78rem;color:var(--ink-3);border-bottom:1px dashed var(--ink-3);padding-bottom:1px;
+  }
+  .flip:hover .flip-hint{color:var(--ink)}
+  .back .b-tag{font-size:.74rem;letter-spacing:.24em;color:var(--ink-3);margin-bottom:10px}
+  .back p{font-size:.95rem;line-height:1.95}
+  .back .sign{margin-top:auto;padding-top:12px;text-align:right;font-size:.9rem;color:var(--ink-2);letter-spacing:.06em}
+
+  /* 三个标签按钮 */
+  .tags-title{font-size:.9rem;color:var(--ink-3);letter-spacing:.08em;margin-bottom:12px}
+  .tags{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .tag-btn{
+    font-family:inherit;font-size:.9rem;letter-spacing:.06em;color:var(--ink);
+    background:#fff;border:1px solid var(--ink);border-radius:999px;
+    padding:6px 18px;cursor:pointer;position:relative;
+    transition:transform .16s ease,background .16s ease,color .16s ease,box-shadow .16s ease;
+  }
+  .tag-btn:nth-child(1){transform:rotate(-1.6deg)}
+  .tag-btn:nth-child(2){transform:rotate(1.2deg)}
+  .tag-btn:nth-child(3){transform:rotate(-1deg)}
+  .tag-btn:hover{box-shadow:3px 3px 0 rgba(20,20,20,.16)}
+  .tag-btn.active{background:var(--ink);color:#fff}
+  .tag-btn.active:nth-child(1){transform:rotate(1deg) translateY(-1px)}
+  .tag-btn.active:nth-child(2){transform:rotate(-1.2deg) translateY(-1px)}
+  .tag-btn.active:nth-child(3){transform:rotate(1.2deg) translateY(-1px)}
+  .tag-note{
+    position:relative;background:#fff;border:1px solid var(--line);border-left:3px solid var(--ink);
+    padding:16px 20px;font-size:.95rem;line-height:1.95;min-height:102px;
+    box-shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  .tag-note .n-no{display:block;font-size:.74rem;letter-spacing:.2em;color:var(--ink-3);margin-bottom:4px}
+  .tag-note.swap{animation:noteIn .28s ease}
+  @keyframes noteIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+  /* 右侧底部：这个网站上的三份作业小清单 */
+  .mini-list{margin-top:22px;border-top:1px dashed var(--ink-3);padding-top:14px}
+  .mini-title{font-size:.86rem;color:var(--ink-3);letter-spacing:.08em;margin-bottom:6px}
+  .mini-list a{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    padding:8px 2px;font-size:.9rem;color:var(--ink);text-decoration:none;
+    border-bottom:1px dashed var(--line);transition:padding-left .16s ease,color .16s ease;
+  }
+  .mini-list a:hover{padding-left:8px;color:#000;border-bottom-color:var(--ink)}
+  .mini-list a span{flex:none;font-size:.8rem;color:var(--ink-3)}
+  .mini-list a.here{color:var(--ink-2)}
+  .mini-list a.here span{color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:0 10px;font-size:.72rem;letter-spacing:.1em}
+
   /* ============ 手机适配 ============ */
   @media(max-width:780px){
     body{font-size:15.5px}
+    .about-grid{grid-template-columns:1fr;gap:20px}
+    .flip-wrap{width:100%;height:420px;max-width:360px;margin:0 auto}
+    .tags{gap:8px}
+    .tag-btn{font-size:.86rem;padding:5px 14px}
     header{padding:46px 0 34px}
     header h1{font-size:1.55rem}
     header .sub{font-size:.96rem}
@@ -209,6 +289,7 @@
     <div class="meta"><b>李佳静</b> · 数据科学与大数据技术 · <span class="nowrap">2026 年 10 月</span></div>
 
     <nav class="toc">
+      <a href="#about">关于我</a>
       <a href="#overall">总体情况</a>
       <a href="#tools">四个工具</a>
       <a href="#shots">使用截图</a>
@@ -233,6 +314,80 @@
 </header>
 
 <main class="wrap">
+
+  <!-- ============ 关于我：翻面档案卡 + 标签互动 ============ -->
+  <section id="about">
+    <h2><span class="no">我</span>先做个自我介绍</h2>
+    <p class="h2sub">点一下卡片翻个面，再点点旁边的标签，认识一下我。</p>
+
+    <div class="about-grid">
+
+      <!-- 翻面档案卡 -->
+      <div class="flip-wrap">
+        <div class="flip" id="idCard" role="button" tabindex="0" aria-pressed="false" aria-label="点击翻开或合上我的自我介绍档案卡">
+          <!-- 正面 -->
+          <div class="face front">
+            <span class="tape"></span>
+            <span class="tape r"></span>
+            <div class="avatar-line" aria-hidden="true">
+              <svg width="78" height="78" viewBox="0 0 78 78" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="39" cy="39" r="35"/>
+                <path d="M18 40 C 20 18, 58 18, 60 40 C 54 30, 24 30, 18 40 Z" fill="#141414" stroke="none"/>
+                <circle cx="29" cy="45" r="2.2" fill="#141414" stroke="none"/>
+                <circle cx="49" cy="45" r="2.2" fill="#141414" stroke="none"/>
+                <path d="M31 55 Q 39 63 47 55"/>
+              </svg>
+            </div>
+            <div class="id-name">李佳静</div>
+            <div class="id-role">数据科学与大数据技术 · 大一</div>
+            <div class="id-rule"></div>
+            <div class="id-fields">
+              <div><b>正在学</b>Python · 人工智能 · 网页制作</div>
+              <div><b>GitHub</b>Lijiajing9</div>
+            </div>
+            <span class="flip-hint">点一下卡片，翻面看我的自我介绍 ↻</span>
+          </div>
+          <!-- 背面 -->
+          <div class="face back">
+            <span class="tape r"></span>
+            <span class="b-tag">自 我 介 绍</span>
+            <p>
+              我是李佳静，数据科学与大数据技术专业的大一学生。这个网站是我的课程作业合集：
+              从第一次学着用 Agent 搭网页，到亲手写 MLP、做能玩的 AI 农场游戏，
+              都是一边学一边动手做出来的。
+            </p>
+            <p style="margin-top:10px">
+              比起只听讲，我更喜欢先把东西试一遍，卡住了再去问为什么。
+            </p>
+            <span class="sign">—— 李佳静</span>
+            <span class="flip-hint">再点一下，翻回正面 ↻</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三个标签互动 -->
+      <div class="about-tags">
+        <p class="tags-title">点一下标签，看它背后的小故事：</p>
+        <div class="tags" id="aboutTags">
+          <button type="button" class="tag-btn active" data-note="遇到完全陌生的领域，我不再干等着别人教，而是先自己点一点、试一试——这个网站，就是这么从零搭起来的。">先动手试试</button>
+          <button type="button" class="tag-btn" data-note="报错、卡住、看不懂界面时，我会把截图和错误信息原原本本贴出来问清楚：它为什么错、下一步该点哪里。">爱问为什么</button>
+          <button type="button" class="tag-btn" data-note="同一个问题，我会丢给不同的工具，看它们各自怎么想，再挑一个我觉得讲得通的——而不是谁说得多就听谁的。">对比着看</button>
+        </div>
+        <div class="tag-note" id="tagNote" aria-live="polite">
+          <span class="n-no">标签 01 / 03</span>
+          <span class="n-text">遇到完全陌生的领域，我不再干等着别人教，而是先自己点一点、试一试——这个网站，就是这么从零搭起来的。</span>
+        </div>
+
+        <div class="mini-list">
+          <p class="mini-title">这个网站上的三份作业</p>
+          <a class="here" href="#overall">作业一 · Agent 使用情况汇报<span>就在本页</span></a>
+          <a href="hw2-mlp/">作业二 · MLP 学习参数的实现与可视化<span>→</span></a>
+          <a href="ai-farm/">期末大作业 · AI 游戏研究与互动农场<span>→</span></a>
+        </div>
+      </div>
+
+    </div>
+  </section>
 
   <!-- ============ 一、总体情况 ============ -->
   <section id="overall">
@@ -449,6 +604,42 @@
 </footer>
 
 <script>
+/* 自我介绍：点击档案卡翻面 */
+(function () {
+  var card = document.getElementById('idCard');
+  if (!card) return;
+  function toggle() {
+    var open = card.classList.toggle('open');
+    card.setAttribute('aria-pressed', open ? 'true' : 'false');
+  }
+  card.addEventListener('click', toggle);
+  card.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+  });
+})();
+
+/* 自我介绍：三个标签切换小故事 */
+(function () {
+  var box = document.getElementById('aboutTags');
+  var note = document.getElementById('tagNote');
+  if (!box || !note) return;
+  var btns = Array.prototype.slice.call(box.querySelectorAll('.tag-btn'));
+  var no = note.querySelector('.n-no');
+  var txt = note.querySelector('.n-text');
+  var total = btns.length;
+  btns.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      btns.forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      no.textContent = '标签 0' + (i + 1) + ' / 0' + total;
+      txt.textContent = b.dataset.note;
+      note.classList.remove('swap');
+      void note.offsetWidth; /* 重启动画 */
+      note.classList.add('swap');
+    });
+  });
+})();
+
 /* 图片加载失败时，给外框加 .broken 类显示提示，而不是破图标 */
 document.querySelectorAll('.shot-frame img').forEach(function (img) {
   if (img.complete && img.naturalWidth > 0) return;

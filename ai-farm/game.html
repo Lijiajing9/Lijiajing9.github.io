@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 农场 · 期末大作业 · 李佳静</title>
+<style>
+  :root{
+    --green:#e8a317; --green-deep:#b26a00; --green-bg:#fff8e7;
+    --amber:#d97706; --amber-bg:#fffbeb;
+    --blue:#c2410c; --blue-bg:#fff7ea;
+    --rose:#e11d48; --ink:#43372a; --ink-2:#6b5b4a; --ink-3:#a89a86;
+    --bg:#fffaf0; --card:#fffdf7; --line:#efe2cc;
+    --radius:16px; --shadow:0 1px 3px rgba(0,0,0,.05),0 8px 24px -12px rgba(0,0,0,.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px;padding:0 0 60px;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 18px}
+
+  /* ===== 顶部状态栏 ===== */
+  .topbar{
+    background:linear-gradient(120deg,#b26a00,#e8a317 55%,#e07a2f);
+    color:#fff;padding:18px 0;position:sticky;top:0;z-index:50;
+    box-shadow:0 4px 18px -8px rgba(0,0,0,.4);
+  }
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem}
+  .brand .logo{
+    width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.2);
+    display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+  }
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);
+    border-radius:999px;padding:6px 15px;font-size:.9rem;font-weight:600;
+    display:flex;align-items:center;gap:6px;
+  }
+  .stat b{font-size:1rem}
+
+  /* ===== 标签导航 ===== */
+  .tabs-hint{
+    margin:18px 0 10px;font-size:.88rem;color:var(--ink-2);
+    background:var(--green-bg);border:1px dashed var(--green);border-radius:10px;
+    padding:10px 16px;line-height:1.6;
+  }
+  .tabs-hint span{color:var(--green-deep);font-weight:700}
+  .tabs{
+    display:flex;gap:8px;margin:0 0 14px;overflow-x:auto;padding-bottom:4px;
+    scroll-snap-type:x proximity;
+    scrollbar-width:none;-ms-overflow-style:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  /* 自己做的黄色卡通滑动条：大、圆润、好拖 */
+  .tab-scroller{margin:0 0 18px;padding:0 4px}
+  .tab-scroller.hide{display:none}
+  .ts-track{
+    position:relative;height:24px;border-radius:999px;cursor:pointer;touch-action:none;
+    background:linear-gradient(180deg,#fdf3d8,#faecc6);
+    border:2px solid #f0dca6;
+    box-shadow:inset 0 1px 4px rgba(180,120,0,.14);
+  }
+  .ts-track::before{
+    content:"";position:absolute;inset:0;border-radius:999px;pointer-events:none;
+    background-image:radial-gradient(circle, rgba(180,120,0,.15) 1.3px, transparent 1.4px);
+    background-size:11px 11px;
+  }
+  .ts-thumb{
+    position:absolute;top:2px;bottom:2px;left:2px;min-width:52px;border-radius:999px;
+    background:linear-gradient(180deg,#ffd766,#f5a623);
+    border:2px solid #fff3c4;cursor:grab;touch-action:none;
+    box-shadow:0 2px 7px -1px rgba(180,120,0,.45), inset 0 1px 0 rgba(255,255,255,.8);
+    display:flex;align-items:center;justify-content:center;z-index:1;
+  }
+  .ts-thumb:hover{filter:brightness(1.04)}
+  .ts-thumb:active{cursor:grabbing;background:linear-gradient(180deg,#f7b731,#e07a2f)}
+  .ts-thumb::after{
+    content:"";width:26px;height:8px;
+    background:
+      radial-gradient(circle at 4px 4px,#fff 2.3px,transparent 2.8px),
+      radial-gradient(circle at 13px 4px,#fff 2.3px,transparent 2.8px),
+      radial-gradient(circle at 22px 4px,#fff 2.3px,transparent 2.8px);
+  }
+  /* 卡通黄色翻页箭头 */
+  .tabs-wrap{display:flex;align-items:flex-start;gap:8px}
+  .tabs-wrap .tabs{flex:1;min-width:0}
+  .tab-arrow{
+    flex:none;width:38px;height:38px;margin-top:0;border-radius:50%;
+    border:2px solid #fff6d8;background:linear-gradient(180deg,#ffd766,#f5a623);
+    color:#7a4a00;font-size:.95rem;font-weight:800;cursor:pointer;
+    box-shadow:0 3px 8px -3px rgba(180,120,0,.5);transition:transform .15s ease,filter .15s ease;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .tab-arrow:hover{transform:scale(1.08);filter:brightness(1.05)}
+  .tab-arrow:active{transform:scale(.95)}
+  .tab-arrow:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .tabs button{
+    flex:none;border:1px solid var(--line);background:#fff;color:var(--ink-2);
+    padding:10px 16px;border-radius:999px;cursor:pointer;font-size:.95rem;font-weight:600;
+    font-family:inherit;transition:all .18s ease;scroll-snap-align:start;
+    display:flex;align-items:center;gap:6px;
+  }
+  .tabs .tabno{
+    display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;
+    border-radius:50%;background:#f0ece2;color:var(--ink-3);font-size:.72rem;font-weight:800;flex:none;
+  }
+  .tabs button:hover{border-color:var(--green);color:var(--green-deep)}
+  .tabs button.active{
+    background:linear-gradient(120deg,var(--green),#e07a2f);
+    color:#fff;border-color:transparent;box-shadow:0 6px 16px -8px var(--green);
+  }
+  .tabs button.active .tabno{background:rgba(255,255,255,.28);color:#fff}
+  /* AI 助手：与其他 tab 一致的普通样式 */
+  .tabs button.tab-ai.active{background:linear-gradient(120deg,var(--green),#e07a2f);color:#fff}
+  .tabs button.tab-ai.active .tabno{background:rgba(255,255,255,.28);color:#fff}
+
+  /* ===== 通用卡片 ===== */
+  .panel{display:none}
+  .panel.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:22px 24px;margin-bottom:18px;box-shadow:var(--shadow);
+  }
+  .card h2{font-size:1.2rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .card .hint{color:var(--ink-3);font-size:.86rem;margin-bottom:16px}
+  .card h3{font-size:1rem;margin:18px 0 10px}
+
+  /* 田地 */
+  .farm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:560px){.farm-grid{grid-template-columns:repeat(2,1fr)}}
+  .plot{
+    aspect-ratio:1;border-radius:14px;border:2px solid #f7e3b8;
+    background:linear-gradient(160deg,#fffaf0,#fde9c8);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;
+    position:relative;padding:8px;text-align:center;
+  }
+  .plot:hover{transform:translateY(-3px);box-shadow:0 10px 20px -10px rgba(232,163,23,.5)}
+  .plot .emoji{font-size:2.1rem;line-height:1}
+  .plot .label{font-size:.8rem;color:var(--ink-2);margin-top:4px}
+  .plot .badge{
+    position:absolute;top:6px;right:6px;font-size:.68rem;padding:1px 7px;border-radius:999px;
+    background:#fff;color:var(--green-deep);font-weight:700;border:1px solid #f0d49a;
+  }
+  .plot.ready{border-color:#fbbf24;background:linear-gradient(160deg,#fffbeb,#fef3c7);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.4)}50%{box-shadow:0 0 0 8px rgba(251,191,36,0)}}
+  .plot.ready .badge{background:#f59e0b;color:#fff;border-color:#f59e0b}
+  .plot.growing .progress{
+    width:70%;height:6px;background:rgba(0,0,0,.08);border-radius:999px;margin-top:6px;overflow:hidden;
+  }
+  .plot.growing .progress i{display:block;height:100%;background:var(--green);border-radius:999px}
+  .plot .soil-tag{
+    position:absolute;top:6px;left:6px;font-size:.62rem;padding:1px 7px;border-radius:999px;
+    background:rgba(255,255,255,.85);color:#5a4632;font-weight:800;z-index:2;white-space:nowrap;
+  }
+  .plot .label.add{color:var(--green-deep);font-weight:700}
+  .plot.soil-dark .label{color:#fff4dc}
+  .plot.soil-dark .label.add{color:#ffd98a}
+
+  /* 动物 */
+  .animal-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .animal{
+    border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;
+    display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;
+  }
+  .animal .top{display:flex;gap:12px;align-items:center}
+  .animal .ic{font-size:2.2rem;position:relative;transition:transform .2s ease}
+  .animal.petting .ic{animation:animal-hop .5s ease}
+  .animal.feeding .ic{animation:animal-eat .5s ease}
+  @keyframes animal-hop{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-10px) rotate(-8deg)}60%{transform:translateY(-4px) rotate(6deg)}}
+  @keyframes animal-eat{0%,100%{transform:scale(1)}40%{transform:scale(1.18) rotate(5deg)}}
+  .animal .info{flex:1;min-width:0}
+  .animal .info b{display:block}
+  .animal .info small{color:var(--ink-3);font-size:.78rem}
+  .animal .status{font-size:.78rem;margin-top:3px}
+  .animal .mood{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--ink-3);margin-top:2px}
+  .animal .mood .bar{flex:1;height:6px;border-radius:999px;background:#f0ece2;overflow:hidden;max-width:90px}
+  .animal .mood .bar i{display:block;height:100%;border-radius:999px;background:var(--green);transition:width .3s ease}
+  .animal .acts{display:flex;gap:6px}
+  .animal .acts .btn{flex:1}
+  .animal .heart{
+    position:absolute;left:26px;top:8px;font-size:1rem;opacity:0;pointer-events:none;
+  }
+  .animal.pet .heart{animation:heart-up .9s ease}
+  @keyframes heart-up{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-26px) scale(1.4)}}
+  .animal .bubble{
+    position:absolute;right:10px;top:6px;background:var(--green-bg);border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:.68rem;opacity:0;transition:opacity .2s ease;pointer-events:none;
+  }
+  .animal.pet .bubble,.animal.fed .bubble{opacity:1}
+
+  /* 按钮 */
+  .btn{
+    border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;
+    font-size:.88rem;font-weight:600;transition:all .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .btn:active{transform:translateY(0)}
+  .btn.primary{background:linear-gradient(120deg,var(--green),#e07a2f);color:#fff}
+  .btn.ghost{background:#f3f4f6;color:var(--ink-2)}
+  .btn.amber{background:var(--amber-bg);color:var(--amber);border:1px solid #fde68a}
+  .btn.danger{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+  .btn.sm{padding:6px 12px;font-size:.8rem}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+
+  /* 物品行 */
+  .item-row{
+    display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f3f4f6;
+  }
+  .item-row:last-child{border-bottom:none}
+  .item-row .ic{font-size:1.6rem;width:36px;text-align:center}
+  .item-row .name{flex:1;min-width:0}
+  .item-row .name b{display:block;font-size:.94rem}
+  .item-row .name small{color:var(--ink-3);font-size:.78rem}
+  .item-row .qty{font-weight:700;color:var(--green-deep);min-width:34px;text-align:center}
+  .item-row .price{color:var(--amber);font-weight:700;font-size:.88rem;min-width:56px;text-align:right}
+
+  /* 商店网格 */
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .shop-item{
+    border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;
+    background:#fff;transition:transform .15s ease;
+  }
+  .shop-item:hover{transform:translateY(-2px);border-color:var(--green)}
+  .shop-item .ic{font-size:2rem}
+  .shop-item b{display:block;margin:6px 0 2px}
+  .shop-item .desc{font-size:.76rem;color:var(--ink-3);min-height:32px}
+  .shop-item .cost{color:var(--amber);font-weight:700;margin:8px 0}
+  .shop-item .btn{width:100%}
+
+  /* 烹饪锅 */
+  .cook-area{display:grid;grid-template-columns:1fr 300px;gap:20px}
+  @media(max-width:720px){.cook-area{grid-template-columns:1fr}}
+  .pan{
+    min-height:260px;border-radius:20px;
+    background:radial-gradient(circle at 50% 40%,#fef3c7,#fde68a 60%,#f59e0b);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;border:6px solid #78716c;
+  }
+  .pan .pot{font-size:5rem;filter:drop-shadow(0 8px 8px rgba(0,0,0,.2))}
+  .pan .chosen{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px;max-width:90%}
+  .pan .chip{background:#fff;border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:600}
+  .pan .fire{position:absolute;bottom:-10px;font-size:2rem;opacity:0;transition:opacity .2s}
+  .pan.cooking .fire{opacity:1;animation:flicker .4s infinite alternate}
+  @keyframes flicker{from{transform:scale(.9) translateY(4px)}to{transform:scale(1.15) translateY(0)}}
+  .ingredient-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .ing{
+    border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;
+    cursor:pointer;font-size:.85rem;transition:all .15s ease;user-select:none;
+  }
+  .ing:hover{border-color:var(--green)}
+  .ing.picked{background:var(--green-bg);border-color:var(--green);color:var(--green-deep);font-weight:700}
+  .ing.empty{opacity:.4;cursor:not-allowed}
+  .recipe-book{display:grid;gap:8px}
+  .recipe{
+    border:1px dashed #fcd34d;background:var(--amber-bg);border-radius:10px;padding:10px 12px;font-size:.85rem;
+  }
+  .recipe b{color:#92400e}
+  .recipe .need{color:var(--ink-2)}
+
+  /* 结果弹层 */
+  .result-box{
+    margin-top:16px;border-radius:14px;padding:18px;text-align:center;
+    background:linear-gradient(135deg,#fff8e7,#fff6e0);border:1px solid #f0d49a;
+    display:none;
+  }
+  .result-box.show{display:block;animation:fade .35s ease}
+  .result-box .dish{font-size:3rem}
+  .result-box h3{color:var(--green-deep);margin:6px 0}
+  .result-box .ai-comment{
+    background:#fff;border-radius:10px;padding:10px 14px;margin:10px 0;
+    font-size:.88rem;color:var(--ink-2);border-left:3px solid var(--blue);
+  }
+  .stars{color:#f59e0b;font-size:1.2rem;letter-spacing:2px}
+
+  /* AI 助手 */
+  .assistant{
+    background:linear-gradient(135deg,#fff6e0,#fff8e7);
+    border:1px solid #f5d9a8;border-radius:18px;padding:24px;
+  }
+  .assistant-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .assistant-head .avatar{
+    width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#f0a202,#e8a317);
+    display:flex;align-items:center;justify-content:center;font-size:1.7rem;
+    box-shadow:0 6px 18px -6px #e07a2f;
+  }
+  .assistant-head h2{margin:0;font-size:1.2rem}
+  .assistant-head p{font-size:.82rem;color:var(--ink-2)}
+  .msg{
+    background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+    margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;
+  }
+  .msg .who{font-size:1.3rem}
+  .msg .text{font-size:.92rem;color:var(--ink-2)}
+  .msg b{color:var(--ink)}
+  .tip-list{display:grid;gap:8px;margin-top:12px}
+  .tip-item{
+    background:#fff;border-radius:10px;padding:10px 14px;font-size:.9rem;
+    border-left:3px solid var(--green);color:var(--ink-2);
+  }
+
+  /* 提示 toast */
+  #toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    background:#43372a;color:#fff;padding:12px 22px;border-radius:999px;
+    font-size:.9rem;z-index:200;opacity:0;pointer-events:none;transition:all .25s ease;
+    box-shadow:0 10px 30px -10px rgba(0,0,0,.5);max-width:90vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* 日志 */
+  .log{max-height:180px;overflow:auto;font-size:.82rem;color:var(--ink-2)}
+  .log div{padding:5px 0;border-bottom:1px solid #f3f4f6}
+  .log .daytag{color:var(--green-deep);font-weight:700;margin-right:6px}
+
+  .stat-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .mini-stat{
+    background:var(--green-bg);border-radius:12px;padding:10px 16px;font-size:.85rem;color:var(--green-deep);
+  }
+  .mini-stat b{font-size:1.1rem}
+  .back-link{
+    display:inline-block;margin:22px 0 0;color:var(--green-deep);text-decoration:none;font-size:.9rem;
+  }
+  .back-link a{color:inherit}
+  /* 土地升级 */
+  .soil-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+  .soil-card{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:var(--card)}
+  .soil-card .swatch{height:26px;border-radius:8px;margin-bottom:6px;border:1px solid rgba(0,0,0,.08)}
+  .soil-card b{display:block;font-size:.9rem}
+  .soil-card small{display:block;color:var(--ink-3);font-size:.72rem;line-height:1.45;margin-top:2px}
+  .soil-card.maxed{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+
+  /* 我的农场主 */
+  .profile-preview{
+    display:flex;align-items:center;gap:18px;background:var(--green-bg);
+    border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:8px;
+  }
+  .avatar-big{
+    width:76px;height:76px;flex:none;border-radius:50%;
+    background:radial-gradient(circle at 50% 40%,#fff,#fde9c8 70%,#f0d49a);
+    border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:2.4rem;
+  }
+  .profile-preview .pname{font-size:1.3rem;font-weight:800;color:var(--green-deep)}
+  .profile-preview .prole{font-size:.85rem;color:var(--ink-3);margin-top:2px}
+  #profileEditor{transition:opacity .2s ease}
+  #profileEditor.collapsed{display:none}
+  .nickname-row{display:flex;gap:8px;max-width:440px}
+  .nickname-row input{
+    flex:1;min-width:0;font-family:inherit;font-size:.92rem;padding:9px 13px;
+    border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);
+  }
+  .nickname-row input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+  .farmer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .farmer-card{
+    border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center;
+    background:#fff;cursor:pointer;transition:transform .15s ease,border-color .15s ease;
+  }
+  .farmer-card:hover{transform:translateY(-2px);border-color:var(--green)}
+  .farmer-card.selected{border:2px solid var(--green);background:var(--green-bg);box-shadow:0 4px 14px -8px var(--green)}
+  .farmer-card .fav{font-size:2.2rem;line-height:1}
+  .farmer-card b{display:block;margin-top:6px;font-size:.9rem}
+  .farmer-card small{display:block;color:var(--ink-3);font-size:.72rem;line-height:1.35;margin-top:2px}
+  .farmer-card .tick{display:none;color:var(--green-deep);font-weight:800;font-size:.75rem;margin-top:4px}
+  .farmer-card.selected .tick{display:block}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="logo">🌾</span><span>AI 农场</span></div>
+    <div class="stats">
+      <div class="stat" id="farmerChip" style="cursor:pointer" title="点击修改农场主">👤 <b id="s-farmer">未设置</b></div>
+      <div class="stat">💰 金币 <b id="s-coins">0</b></div>
+      <div class="stat">📅 第 <b id="s-day">1</b> 天</div>
+      <div class="stat" title="农场等级 = 1 + 已购买装饰的等级加成（木栅栏+1/风车+2/池塘+3/谷仓+5），去商店买装饰即可升级">⭐ 农场等级 <b id="s-level">1</b></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="tabs-hint">🎮 六大功能区 · 点两侧黄色箭头或拖动下方滑块查看全部 →</div>
+  <div class="tabs-wrap">
+  <button class="tab-arrow left" id="tabArrowLeft" aria-label="向左">◀</button>
+  <div class="tabs" id="tabs">
+    <button data-tab="profile"><span class="tabno">1</span>👤 我的农场主</button>
+    <button data-tab="farm" class="active"><span class="tabno">2</span>🌱 我的农场</button>
+    <button data-tab="animal"><span class="tabno">3</span>🐄 牲畜养殖</button>
+    <button data-tab="cook"><span class="tabno">4</span>🍳 烹饪厨房</button>
+    <button data-tab="shop"><span class="tabno">5</span>🏪 官方商店</button>
+    <button data-tab="assistant" class="tab-ai"><span class="tabno">6</span>🤖 AI 助手</button>
+  </div>
+  <button class="tab-arrow right" id="tabArrowRight" aria-label="向右">▶</button>
+  </div>
+  <!-- 黄色卡通滑动条（可拖动） -->
+  <div class="tab-scroller hide" id="tabScroller">
+    <div class="ts-track" id="tsTrack"><div class="ts-thumb" id="tsThumb"></div></div>
+  </div>
+
+  <!-- ============ 我的农场主 ============ -->
+  <div class="panel" id="profile">
+    <div class="card">
+      <h2>👤 我的农场主档案</h2>
+      <p class="hint">给自己起个昵称，再挑一个喜欢的卡通角色当农场主。设置会保存在本机，下次打开还在。</p>
+      <div class="profile-preview">
+        <div class="avatar-big" id="profileAvatar">👩‍🌾</div>
+        <div style="flex:1">
+          <div class="pname" id="profileNameDisplay">新农场主</div>
+          <div class="prole" id="profileRoleDisplay">田园少女 · 刚来报到</div>
+        </div>
+        <button class="btn ghost sm" id="editProfileBtn">✏️ 编辑资料</button>
+      </div>
+      <div id="profileEditor">
+        <h3>✏️ 你的昵称</h3>
+        <div class="nickname-row">
+          <input id="nicknameInput" type="text" maxlength="12" placeholder="给自己起个名字吧（最多12字）">
+          <button class="btn primary" id="saveNickname">保存昵称</button>
+        </div>
+        <h3>🎭 选择你的卡通农场主</h3>
+        <p class="hint">点一下就换，右上角也会同步显示。</p>
+        <div class="farmer-grid" id="farmerGrid"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📊 我的农场成绩单</h2>
+      <div class="stat-row">
+        <div class="mini-stat">💰 累计赚取 <b id="p-earned">0</b></div>
+        <div class="mini-stat">📅 经营天数 <b id="p-days">1</b></div>
+        <div class="mini-stat">🌱 土地升级 <b id="p-soils">0</b></div>
+        <div class="mini-stat">🐄 牲畜 <b id="p-animals">0</b></div>
+        <div class="mini-stat">🍳 做过菜 <b id="p-dishes">0</b></div>
+        <div class="mini-stat" title="初始1级，靠购买装饰提升；去商店看看装饰的等级加成">🏡 农场等级 <b id="p-level">1</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 农场 ============ -->
+  <div class="panel active" id="farm">
+    <div class="card">
+      <h2>🌱 我的农田 <span style="font-size:.8rem;font-weight:400;color:var(--ink-3)">（点击地块操作）</span></h2>
+      <p class="hint">播种 → 等待成熟（点"结束今天"推进时间）→ 收割。成熟的田会发光哦 ✨</p>
+      <div class="stat-row">
+        <div class="mini-stat">🌱 种子库存 <b id="farm-seedcount">0</b></div>
+        <div class="mini-stat">🥕 收获作物 <b id="farm-cropcount">0</b></div>
+      </div>
+      <div class="farm-grid" id="farmGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>🪴 土地升级</h2>
+      <p class="hint">土越好，收成越多、成熟越快。用金币逐级升级：普通土 → 黑土地 → 红土地 → 紫土地。升级后正在生长的作物也会立刻加速成熟！</p>
+      <div class="soil-legend" id="soilLegend"></div>
+      <div id="soilUpgrade"></div>
+    </div>
+
+    <div class="card">
+      <h2>🛒 播种</h2>
+      <p class="hint">选择一种种子，再点上面的空地播种。种子不足就去商店买。</p>
+      <div class="shop-grid" id="seedPicker"></div>
+    </div>
+
+    <div class="card">
+      <h2>🗓️ 时间控制</h2>
+      <p class="hint">每点一次"结束今天"，作物长大 1 天、牛羊完成一次产出判定。这是游戏的核心节奏。</p>
+      <button class="btn primary" id="nextDayBtn">☀️ 结束今天，进入下一天</button>
+      <button class="btn ghost" id="resetBtn" style="margin-left:8px">🔄 重开农场</button>
+    </div>
+
+    <div class="card">
+      <h2>📜 农场日志</h2>
+      <div class="log" id="farmLog"></div>
+    </div>
+  </div>
+
+  <!-- ============ 养殖 ============ -->
+  <div class="panel" id="animal">
+    <div class="card">
+      <h2>🐄 我的牲畜</h2>
+      <p class="hint">每天喂养一次饲料（饲料可在商店购买）。喂饱才会有产出：牛→牛奶/牛肉，羊→羊毛。</p>
+      <div class="stat-row">
+        <div class="mini-stat">🌾 饲料 <b id="animal-feed">0</b></div>
+        <div class="mini-stat">🐄 牲畜数 <b id="animal-count">0</b></div>
+      </div>
+      <div class="animal-list" id="animalList"></div>
+      <p style="margin-top:14px;color:var(--ink-3);font-size:.85rem">还没有牛羊？去 <a href="#" data-goto="shop" style="color:var(--green-deep)">官方商店 →</a> 购买。</p>
+    </div>
+
+    <div class="card">
+      <h2>🥛 收获的畜产品</h2>
+      <div id="animalProducts"></div>
+    </div>
+
+    <div class="card">
+      <h2>🐾 我的宠物</h2>
+      <p class="hint">宠物会给农场带来持续的加成效果。</p>
+      <div id="petList"></div>
+    </div>
+  </div>
+
+  <!-- ============ 烹饪 ============ -->
+  <div class="panel" id="cook">
+    <div class="card">
+      <h2>🍳 烹饪厨房</h2>
+      <p class="hint">从仓库选 2~3 种食材下锅，点"开火烹饪"。符合食谱就出名菜，不符合就由 AI 主厨给你自创一道新菜！</p>
+      <div class="cook-area">
+        <div>
+          <h3>🥬 选择食材（点选）</h3>
+          <div class="ingredient-tags" id="ingredientTags"></div>
+          <h3>🔥 炒锅</h3>
+          <div class="pan" id="pan">
+            <div class="pot">🍲</div>
+            <div class="chosen" id="chosenIngredients"></div>
+            <div class="fire">🔥🔥🔥</div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary" id="cookBtn">🔥 开火烹饪</button>
+            <button class="btn ghost" id="clearBtn">🧹 清空锅</button>
+          </div>
+        </div>
+        <div>
+          <h3>📖 已知食谱</h3>
+          <div class="recipe-book" id="recipeBook"></div>
+        </div>
+      </div>
+      <div class="result-box" id="cookResult"></div>
+    </div>
+
+    <div class="card">
+      <h2>🍽️ 做好的菜</h2>
+      <div id="dishList"></div>
+    </div>
+  </div>
+
+  <!-- ============ 商店 ============ -->
+  <div class="panel" id="shop">
+    <div class="card">
+      <h2>💰 售卖收获</h2>
+      <p class="hint">把作物、畜产品、做好的菜卖给官方商店换金币。</p>
+      <div id="sellList"></div>
+      <button class="btn primary" id="sellAllBtn" style="margin-top:14px">💸 一键卖掉全部</button>
+    </div>
+
+    <div class="card">
+      <h2>🛍️ 购买种子 / 饲料 / 牲畜</h2>
+      <div class="shop-grid" id="buyBase"></div>
+    </div>
+
+    <div class="card">
+      <h2>🐶 宠物 & 装饰</h2>
+      <p class="hint"><strong>农场等级怎么升？</strong>初始 1 级，每买一件装饰就按它的等级加成往上加：🪵木栅栏 +1、🏚️风车 +2、💧池塘 +3、🏡谷仓 +5（可叠加）。宠物则提供自动加成，不影响等级。</p>
+      <div class="shop-grid" id="buyExtras"></div>
+      <div id="ownedExtras" style="margin-top:16px"></div>
+    </div>
+  </div>
+
+  <!-- ============ AI 助手 ============ -->
+  <div class="panel" id="assistant">
+    <div class="card assistant">
+      <div class="assistant-head">
+        <div class="avatar">🤖</div>
+        <div>
+          <h2>农场小智 · 你的 AI 助手</h2>
+          <p>根据你农场的实时状态给出建议 —— 对应研究里的"玩家建模 + 动态提示"</p>
+        </div>
+      </div>
+      <div class="msg">
+        <span class="who">🤖</span>
+        <div class="text" id="assistantGreeting"></div>
+      </div>
+      <button class="btn primary" id="adviceBtn">✨ 让我分析一下农场</button>
+      <div class="tip-list" id="adviceList"></div>
+    </div>
+
+    <div class="card">
+      <h2>🧠 小智是怎么"思考"的</h2>
+      <p class="hint">这就是把研究部分学到的 AI 思想，用一个简化版本落到游戏里。</p>
+      <div class="grid2">
+        <div style="background:var(--blue-bg);border-radius:12px;padding:14px">
+          <b style="color:var(--blue)">① 观察状态</b>
+          <p style="font-size:.88rem;color:var(--ink-2)">读取你的金币、库存、作物成熟度、动物饥饿情况——相当于 AI 的"感知"。</p>
+        </div>
+        <div style="background:var(--green-bg);border-radius:12px;padding:14px">
+          <b style="color:var(--green-deep)">② 规则推理</b>
+          <p style="font-size:.88rem;color:var(--ink-2)">用 if-else 规则判断"现在最该做什么"，像简化的行为树/效用系统。</p>
+        </div>
+        <div style="background:var(--amber-bg);border-radius:12px;padding:14px">
+          <b style="color:var(--amber)">③ 生成建议</b>
+          <p style="font-size:.88rem;color:var(--ink-2)">把判断结果组织成自然语言提示，类似生成式 AI 的"输出层"。</p>
+        </div>
+        <div style="background:#f3f4f6;border-radius:12px;padding:14px">
+          <b>④ 稳定兜底</b>
+          <p style="font-size:.88rem;color:var(--ink-2)">金币结算、作物生长用确定性规则，保证游戏不出错——这就是混合模式。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="back-link">← <a href="index.html">返回研究剖析页</a> · <a href="../index.html">个人网站首页</a></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   AI 农场游戏 —— 数据定义
+   ========================================================= */
+const SAVE_KEY = 'ai_farm_save_v1';
+
+const CROPS = {
+  carrot:     {name:'胡萝卜', emoji:'🥕', seedCost:6,  growDays:2, sell:15, color:'#f97316'},
+  tomato:     {name:'番茄',   emoji:'🍅', seedCost:10, growDays:3, sell:28, color:'#ef4444'},
+  corn:       {name:'玉米',   emoji:'🌽', seedCost:15, growDays:4, sell:45, color:'#eab308'},
+  pumpkin:    {name:'南瓜',   emoji:'🎃', seedCost:22, growDays:5, sell:70, color:'#f59e0b'},
+  strawberry: {name:'草莓',   emoji:'🍓', seedCost:18, growDays:3, sell:55, color:'#ec4899'}
+};
+const CRY = Object.keys(CROPS);
+
+/* 土壤等级：从普通土逐级升级，产量递增、成熟加速 */
+const SOILS = {
+  normal: {name:'普通土', emoji:'🟫', c1:'#e8c99a', c2:'#d4a96f', cost:0,   yield:1, timeMul:1,    dark:false, desc:'最常见的农田，收成普通'},
+  black:  {name:'黑土地', emoji:'⬛', c1:'#6b5d52', c2:'#3f3730', cost:120, yield:2, timeMul:0.8,  dark:true,  desc:'黑土肥沃 · 产量×2，成熟快20%'},
+  red:    {name:'红土地', emoji:'🟥', c1:'#d98a6a', c2:'#b55636', cost:300, yield:3, timeMul:0.65, dark:true,  desc:'富含矿质 · 产量×3，成熟快35%'},
+  purple: {name:'紫土地', emoji:'🟪', c1:'#a78bc9', c2:'#7657a3', cost:600, yield:4, timeMul:0.5,  dark:true,  desc:'稀有灵土 · 产量×4，成熟快50%'}
+};
+const SOIL_ORDER = ['normal','black','red','purple'];
+/* 某块地种某作物实际需要的成熟天数（受土壤加成） */
+function growDays(i, cropKey){
+  return Math.max(1, Math.ceil(CROPS[cropKey].growDays * SOILS[S.soils[i]].timeMul));
+}
+
+const ANIMALS = {
+  cow:   {name:'奶牛',   emoji:'🐄', cost:120, desc:'每天喂饲料产牛奶，喂满5天可收获牛肉'},
+  sheep: {name:'绵羊',   emoji:'🐑', cost:80,  desc:'每天喂饲料，每喂2天产一次羊毛'}
+};
+
+const PRODUCTS = {
+  milk:  {name:'牛奶', emoji:'🥛', sell:25},
+  wool:  {name:'羊毛', emoji:'🧶', sell:38},
+  beef:  {name:'牛肉', emoji:'🥩', sell:90}
+};
+const PROD = Object.keys(PRODUCTS);
+
+const PETS = {
+  cat:     {name:'小猫', emoji:'🐱', cost:80,  desc:'陪伴加成：每天自动帮你喂1只动物'},
+  dog:     {name:'小狗', emoji:'🐶', cost:100, desc:'看家护院：每天结束时 +8 金币'},
+  rabbit:  {name:'兔子', emoji:'🐰', cost:70,  desc:'繁殖力强：每天有概率多产1份畜产品'}
+};
+const DECOS = {
+  fence:  {name:'木栅栏', emoji:'🪵', cost:40,  lv:1, desc:'农场更整齐 · 等级+1'},
+  windmill:{name:'风车',  emoji:'🏚️', cost:150, lv:2, desc:'田园风光 · 等级+2'},
+  pond:   {name:'小池塘', emoji:'💧', cost:220, lv:3, desc:'生态农场 · 等级+3'},
+  barn:   {name:'新谷仓', emoji:'🏡', cost:350, lv:5, desc:'气派农场 · 等级+5'}
+};
+
+const RECIPES = [
+  {name:'田园蔬菜汤', need:['carrot','tomato'],                 emoji:'🥣', sell:48},
+  {name:'玉米浓汤',   need:['corn','milk'],                     emoji:'🥣', sell:78},
+  {name:'草莓奶昔',   need:['strawberry','milk'],               emoji:'🥤', sell:95},
+  {name:'南瓜炖牛肉', need:['pumpkin','beef'],                  emoji:'🍲', sell:190},
+  {name:'什锦烩菜',   need:['carrot','corn','tomato'],          emoji:'🍛', sell:120},
+  {name:'奶香南瓜派', need:['pumpkin','milk','strawberry'],     emoji:'🥧', sell:165}
+];
+
+/* 可用食材 = 作物 + 畜产品（毛除外，羊毛不能吃） */
+const FOOD_KEYS = [...CRY, 'milk', 'beef'];
+const FOOD_NAME = k => CROPS[k]?.name || PRODUCTS[k]?.name || k;
+const FOOD_EMOJI = k => CROPS[k]?.emoji || PRODUCTS[k]?.emoji || '🍽️';
+
+/* =========================================================
+   状态管理
+   ========================================================= */
+/* 游戏自带的卡通农场主角色 */
+const FARMERS = [
+  {id:'girl',  emoji:'👩‍🌾', name:'田园少女', desc:'温柔细心，作物更爱她'},
+  {id:'boy',   emoji:'👨‍🌾', name:'阳光少年', desc:'干活麻利，精力充沛'},
+  {id:'cat',   emoji:'🐱',   name:'猫咪场主', desc:'慵懒可爱，最爱晒太阳'},
+  {id:'bunny', emoji:'🐰',   name:'兔兔园丁', desc:'蹦蹦跳跳，种植高手'},
+  {id:'panda', emoji:'🐼',   name:'熊猫农夫', desc:'憨厚踏实，慢慢来'},
+  {id:'frog',  emoji:'🐸',   name:'青蛙小哥', desc:'雨天也不怕，活力满满'},
+  {id:'fox',   emoji:'🦊',   name:'狐狸掌柜', desc:'精明能干，讨价还价'},
+  {id:'robot', emoji:'🤖',   name:'机器人管家', desc:'AI 农场主，一丝不苟'}
+];
+
+function freshState(){
+  return {
+    farmer: {name:'', avatar:'girl'},   // 农场主昵称与角色
+    coins: 150,
+    day: 1,
+    plots: Array(9).fill(null),         // {crop, plantedDay}
+    soils: Array(9).fill('normal'),     // 每块地的土壤等级
+    seeds: {carrot:2, tomato:1},
+    crops: {},                          // 收获的作物
+    products: {},                       // milk/wool/beef
+    feed: 3,
+    animals: [],                        // {id,type,fedDay,daysFed}
+    pets: [], decorations: [],
+    dishes: {},                         // {name:{emoji,sell,stars,comment}}
+    totalEarned: 0,
+    log: []
+  };
+}
+
+let S = loadGame();
+
+function loadGame(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(raw){ const parsed = JSON.parse(raw); return Object.assign(freshState(), parsed); }
+  }catch(e){ console.warn('存档读取失败', e); }
+  return freshState();
+}
+function saveGame(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+function addLog(text){
+  S.log.unshift({day:S.day, text});
+  if(S.log.length>60) S.log.length=60;
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function money(n){ return n.toLocaleString('zh-CN'); }
+
+/* =========================================================
+   渲染
+   ========================================================= */
+function renderAll(){
+  renderStats(); renderProfile(); renderFarm(); renderSoilUpgrade(); renderAnimals(); renderCook(); renderShop(); renderAssistant(); renderLog();
+  saveGame();
+}
+function farmerAvatar(){ return FARMERS.find(f=>f.id===S.farmer?.avatar) || FARMERS[0]; }
+function farmerLabel(){
+  const name=(S.farmer?.name||'').trim();
+  return name ? `${farmerAvatar().emoji} ${name}` : '👤 点此设置农场主';
+}
+function renderStats(){
+  document.getElementById('s-coins').textContent = money(S.coins);
+  document.getElementById('s-day').textContent = S.day;
+  const level = 1 + (S.decorations||[]).reduce((a,d)=>a+(DECOS[d]?.lv||0),0);
+  document.getElementById('s-level').textContent = level;
+  document.getElementById('s-farmer').textContent = farmerLabel();
+}
+/* ---- 我的农场主 ---- */
+function renderProfile(){
+  const f=farmerAvatar();
+  const name=(S.farmer?.name||'').trim() || '新农场主';
+  document.getElementById('profileAvatar').textContent=f.emoji;
+  document.getElementById('profileNameDisplay').textContent=name;
+  document.getElementById('profileRoleDisplay').textContent=`${f.name} · ${f.desc}`;
+  const input=document.getElementById('nicknameInput');
+  if(document.activeElement!==input) input.value=S.farmer?.name||'';
+  document.getElementById('farmerGrid').innerHTML=FARMERS.map(x=>`
+    <div class="farmer-card ${x.id===S.farmer?.avatar?'selected':''}" data-farmer="${x.id}">
+      <div class="fav">${x.emoji}</div><b>${x.name}</b><small>${x.desc}</small>
+      <div class="tick">✓ 已选中</div>
+    </div>`).join('');
+  document.querySelectorAll('[data-farmer]').forEach(el=>el.onclick=()=>{
+    S.farmer.avatar=el.dataset.farmer;
+    toast(`🎭 你变成了「${farmerAvatar().name}」`);
+    if((S.farmer.name||'').trim()) setEditorOpen(false); else renderAll();
+  });
+  // 成绩单
+  document.getElementById('p-earned').textContent=money(S.totalEarned||0);
+  document.getElementById('p-days').textContent=S.day;
+  document.getElementById('p-soils').textContent=S.soils.filter(x=>x!=='normal').length;
+  document.getElementById('p-animals').textContent=S.animals.length;
+  document.getElementById('p-dishes').textContent=Object.keys(S.dishes).length;
+  document.getElementById('p-level').textContent=levelOf();
+}
+function levelOf(){ return 1 + (S.decorations||[]).reduce((a,d)=>a+(DECOS[d]?.lv||0),0); }
+function saveNickname(){
+  const input=document.getElementById('nicknameInput');
+  const v=input.value.trim();
+  if(!v){ toast('先起个昵称吧 ✏️'); input.focus(); return; }
+  S.farmer.name=v;
+  addLog(`农场主改名为「${v}」`);
+  toast(`✅ 你好，${v}！设置完成，选择栏已收起`);
+  setEditorOpen(false);
+}
+function setEditorOpen(open){
+  const ed=document.getElementById('profileEditor');
+  const btn=document.getElementById('editProfileBtn');
+  ed.classList.toggle('collapsed',!open);
+  btn.textContent=open?'✅ 收起':'✏️ 编辑资料';
+  if(open){ renderAll(); }
+}
+function renderLog(){
+  const box=document.getElementById('farmLog');
+  box.innerHTML = S.log.length ? S.log.map(l=>`<div><span class="daytag">第${l.day}天</span>${l.text}</div>`).join('')
+                                : '<div style="color:var(--ink-3)">还没有记录，去种种田吧～</div>';
+}
+
+/* ---- 农场 ---- */
+function renderFarm(){
+  const grid=document.getElementById('farmGrid');
+  grid.innerHTML='';
+  S.plots.forEach((p,i)=>{
+    const el=document.createElement('div');
+    const soil=SOILS[S.soils[i]];
+    el.className='plot'+(soil.dark?' soil-dark':'');
+    el.style.background=`linear-gradient(160deg,${soil.c1},${soil.c2})`;
+    const soilTag=`<span class="soil-tag">${soil.emoji} ${soil.name}</span>`;
+    if(!p){
+      el.innerHTML=soilTag+`<div class="emoji">🌾</div><div class="label">空地 ${i+1}</div><div class="label add">＋ 点我播种</div>`;
+      el.onclick=()=>plantAt(i);
+    }else{
+      const c=CROPS[p.crop];
+      const elapsed=S.day-p.plantedDay;
+      const gd=growDays(i,p.crop);
+      const ready=elapsed>=gd;
+      if(ready){
+        el.className+=' ready';
+        el.innerHTML=soilTag+`<span class="badge">可收割</span><div class="emoji">${c.emoji}</div><div class="label">${c.name} 成熟啦！</div><div class="label add">点我收割 ×${soil.yield}</div>`;
+        el.onclick=()=>harvestAt(i);
+      }else{
+        el.className+=' growing';
+        const pct=Math.min(100,Math.round(elapsed/gd*100));
+        el.innerHTML=soilTag+`<span class="badge">${c.name}</span><div class="emoji" style="opacity:.6">🌱</div><div class="label">还需 ${gd-elapsed} 天</div><div class="progress"><i style="width:${pct}%"></i></div>`;
+        el.onclick=()=>toast(`${c.name}还要 ${gd-elapsed} 天才能收割 🌱`);
+      }
+    }
+    grid.appendChild(el);
+  });
+  document.getElementById('farm-seedcount').textContent=Object.values(S.seeds).reduce((a,b)=>a+b,0);
+  document.getElementById('farm-cropcount').textContent=Object.values(S.crops).reduce((a,b)=>a+b,0);
+
+  const picker=document.getElementById('seedPicker');
+  picker.innerHTML=CRY.map(k=>{
+    const c=CROPS[k];
+    return `<div class="shop-item">
+      <div class="ic">${c.emoji}</div><b>${c.name}种子</b>
+      <div class="desc">库存 ${S.seeds[k]||0} · ${c.growDays}天成熟</div>
+      <button class="btn ${S.seeds[k]>0?'primary':'ghost'} sm" ${S.seeds[k]>0?'':'disabled'} data-seed="${k}">选择播种</button>
+    </div>`;
+  }).join('');
+  picker.querySelectorAll('[data-seed]').forEach(b=>b.onclick=()=>{
+    selectedSeed=b.dataset.seed;
+    toast(`已选择 ${CROPS[selectedSeed].name}种子，点空地播种 🌱`);
+    document.querySelectorAll('[data-seed]').forEach(x=>x.classList.remove('primary'));
+    b.classList.add('primary');
+  });
+}
+/* ---- 土地升级 ---- */
+function renderSoilUpgrade(){
+  const legend=document.getElementById('soilLegend');
+  legend.innerHTML=SOIL_ORDER.map((k,idx)=>{
+    const s=SOILS[k], own=S.soils.includes(k);
+    return `<div class="soil-card ${own?'maxed':''}">
+      <div class="swatch" style="background:linear-gradient(160deg,${s.c1},${s.c2})"></div>
+      <b>${s.emoji} ${s.name}</b>
+      <small>产量×${s.yield} · 成熟提速${Math.round((1-s.timeMul)*100)}%</small>
+      <small>${idx===0?'初始土壤':`升级需 💰${s.cost}`}</small>
+    </div>`;
+  }).join('');
+  const box=document.getElementById('soilUpgrade');
+  box.innerHTML=S.soils.map((k,i)=>{
+    const s=SOILS[k], idx=SOIL_ORDER.indexOf(k), next=SOIL_ORDER[idx+1];
+    return `<div class="item-row">
+      <span class="ic">${s.emoji}</span>
+      <div class="name"><b>第 ${i+1} 块地 · ${s.name}</b><small>${s.desc}</small></div>
+      ${next
+        ? `<button class="btn amber sm" data-upsoil="${i}" ${S.coins<s.cost?'disabled':''}>升级 ${SOILS[next].emoji}${SOILS[next].name} 💰${s.cost}</button>`
+        : '<span class="qty" style="color:var(--green-deep)">MAX</span>'}
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-upsoil]').forEach(b=>b.onclick=()=>upgradeSoil(+b.dataset.upsoil));
+}
+function upgradeSoil(i){
+  const k=S.soils[i], idx=SOIL_ORDER.indexOf(k), next=SOIL_ORDER[idx+1];
+  if(!next){ toast('这块地已经是最高级紫土地啦 💜'); return; }
+  const cost=SOILS[next].cost;
+  if(S.coins<cost){ toast('金币不够，先去卖点收成 💰'); return; }
+  S.coins-=cost;
+  S.soils[i]=next;
+  addLog(`第 ${i+1} 块地升级为${SOILS[next].name}，花费 ${cost} 金币`);
+  toast(`🎉 第 ${i+1} 块地升级为${SOILS[next].name}！产量×${SOILS[next].yield}`);
+  renderAll();
+}
+let selectedSeed='carrot';
+
+function plantAt(i){
+  if(S.plots[i]){ toast('这块地已经有作物啦'); return; }
+  if(!(S.seeds[selectedSeed]>0)){ toast('这种种子用完了，去商店买吧 🛒'); return; }
+  S.seeds[selectedSeed]--;
+  S.plots[i]={crop:selectedSeed, plantedDay:S.day};
+  addLog(`在第 ${i+1} 块地种下${CROPS[selectedSeed].name}`);
+  toast(`播种成功！${CROPS[selectedSeed].emoji}`);
+  renderAll();
+}
+function harvestAt(i){
+  const p=S.plots[i]; if(!p) return;
+  const c=CROPS[p.crop];
+  if(S.day-p.plantedDay<growDays(i,p.crop)){ toast('还没熟呢，再等等～'); return; }
+  const qty=SOILS[S.soils[i]].yield;
+  S.crops[p.crop]=(S.crops[p.crop]||0)+qty;
+  S.plots[i]=null;
+  addLog(`在${SOILS[S.soils[i]].name}收割了${c.name} ×${qty}`);
+  toast(`收割 ${c.emoji} ${c.name} +${qty}${qty>1?'（好土高产！）':''}`);
+  renderAll();
+}
+function nextDay(){
+  S.day++;
+  // 宠物狗：每天 +8
+  if(S.pets.includes('dog')){ S.coins+=8; addLog('小狗看家，获得 8 金币'); }
+  // 动物产出
+  let produced=[];
+  S.animals.forEach(a=>{
+    const wasFed = a.fedDay===S.day-1;
+    if(wasFed){
+      if(a.type==='cow'){
+        S.products.milk=(S.products.milk||0)+1; produced.push('牛奶');
+        a.daysFed++;
+        if(a.daysFed%5===0){ S.products.beef=(S.products.beef||0)+1; produced.push('牛肉'); addLog('奶牛喂养满5天，收获牛肉 🥩'); }
+      }else{
+        a.daysFed++;
+        if(a.daysFed%2===0){ S.products.wool=(S.products.wool||0)+1; produced.push('羊毛'); }
+      }
+      // 兔子概率加成
+      if(S.pets.includes('rabbit') && Math.random()<0.35){
+        const extra=a.type==='cow'?'milk':'wool';
+        S.products[extra]=(S.products[extra]||0)+1; produced.push(PRODUCTS[extra].name+'(兔子加成)');
+      }
+    }
+    if(!wasFed) a.mood=Math.max(10,(a.mood??40)-22); // 饿一天心情下降
+    a._bubble='';
+    a.fedDay = wasFed ? null : a.fedDay; // 新的一天需要重新喂
+  });
+  // 猫：自动喂1只
+  if(S.pets.includes('cat')){
+    const hungry=S.animals.find(a=>a.fedDay!==S.day);
+    if(hungry && S.feed>0){ hungry.fedDay=S.day; hungry.daysFed++; S.feed--; addLog(`小猫自动喂了${ANIMALS[hungry.type].name}`); }
+  }
+  addLog(produced.length?`进入新的一天，收获：${produced.join('、')}`:'进入新的一天');
+  toast(`☀️ 第 ${S.day} 天开始啦${produced.length?' · 收获 '+produced.join('、'):''}`);
+  renderAll();
+}
+
+/* ---- 养殖 ---- */
+function renderAnimals(){
+  document.getElementById('animal-feed').textContent=S.feed;
+  document.getElementById('animal-count').textContent=S.animals.length;
+  const list=document.getElementById('animalList');
+  list.innerHTML = S.animals.length ? S.animals.map((a,idx)=>{
+    const info=ANIMALS[a.type];
+    const fed=a.fedDay===S.day;
+    const serial=idx+1;
+    const mood=Math.max(10,Math.min(100, a.mood ?? (fed?88:40)));
+    const moodFace=mood>=80?'😄':mood>=55?'🙂':mood>=30?'😐':'😟';
+    const bubble=a._bubble||'';
+    return `<div class="animal" data-animal="${a.id}">
+      <span class="heart">❤️</span>
+      <span class="bubble">${bubble}</span>
+      <div class="top">
+        <div class="ic">${info.emoji}</div>
+        <div class="info">
+          <b>${info.name} ${serial}号</b>
+          <small>已喂养 ${a.daysFed} 天 · ${fed?'明天有产出':'等待投喂'}</small>
+          <div class="status" style="color:${fed?'#b26a00':'#dc2626'}">${fed?'✅ 今天已喂饱':'❌ 饿了，快喂饲料'}</div>
+          <div class="mood">心情 ${moodFace}<span class="bar"><i style="width:${mood}%"></i></span></div>
+        </div>
+      </div>
+      <div class="acts">
+        <button class="btn ${fed?'ghost':'primary'} sm" data-feed="${a.id}" ${fed||S.feed<=0?'disabled':''}>🌾 ${fed?'已喂':'喂饲料'}</button>
+        <button class="btn amber sm" data-pet="${a.id}">🖐 摸摸它</button>
+      </div>
+    </div>`;
+  }).join('') : '<p style="color:var(--ink-3)">还没有牲畜，去商店买一头吧 🐄</p>';
+  list.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>feedAnimal(+b.dataset.feed));
+  list.querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>petAnimal(+b.dataset.pet));
+
+  const prod=document.getElementById('animalProducts');
+  prod.innerHTML = PROD.map(k=>{
+    const p=PRODUCTS[k], n=S.products[k]||0;
+    return `<div class="item-row"><span class="ic">${p.emoji}</span><div class="name"><b>${p.name}</b><small>售价 ${p.sell} 金币</small></div><span class="qty">×${n}</span></div>`;
+  }).join('');
+
+  const pets=document.getElementById('petList');
+  pets.innerHTML = S.pets.length ? S.pets.map(k=>{
+    const p=PETS[k];
+    return `<div class="item-row"><span class="ic">${p.emoji}</span><div class="name"><b>${p.name}</b><small>${p.desc}</small></div><span class="qty">已拥有</span></div>`;
+  }).join('') : '<p style="color:var(--ink-3)">还没有宠物～</p>';
+}
+function feedAnimal(id){
+  const a=S.animals.find(x=>x.id===id); if(!a) return;
+  if(a.fedDay===S.day){ toast('今天已经喂过啦'); return; }
+  if(S.feed<=0){ toast('饲料不够了，去商店买 🌾'); return; }
+  S.feed--; a.fedDay=S.day; a.mood=Math.min(100,(a.mood||40)+30);
+  const el=document.querySelector(`[data-animal="${id}"]`);
+  if(el){ el.classList.add('feeding','fed'); el.querySelector('.bubble').textContent='好吃！'; }
+  addLog(`喂养了${ANIMALS[a.type].name}`);
+  toast(`${ANIMALS[a.type].emoji} 吃饱啦，明天会有产出！`);
+  setTimeout(()=>{ renderAll(); },520);
+}
+/* 摸摸它：随机反应 + 加心情，纯互动彩蛋 */
+function petAnimal(id){
+  const a=S.animals.find(x=>x.id===id); if(!a) return;
+  a.mood=Math.min(100,(a.mood||40)+12);
+  const lines=['好舒服～','嘿嘿～','哞～开心','再摸一下！','蹭蹭你 ❤️'];
+  a._bubble=lines[Math.floor(Math.random()*lines.length)];
+  const el=document.querySelector(`[data-animal="${id}"]`);
+  if(el){ el.classList.remove('pet','petting'); void el.offsetWidth; el.classList.add('pet','petting'); }
+  toast(`${ANIMALS[a.type].emoji} 被摸得好开心，心情 +12`);
+  setTimeout(()=>{ renderAll(); },600);
+}
+
+/* ---- 烹饪 ---- */
+let pickedIngredients=[];
+function renderCook(){
+  const tags=document.getElementById('ingredientTags');
+  tags.innerHTML=FOOD_KEYS.map(k=>{
+    const n=(S.crops[k]||0)+(S.products[k]||0);
+    const picked=pickedIngredients.includes(k);
+    return `<div class="ing ${picked?'picked':''} ${n<=0&&!picked?'empty':''}" data-ing="${k}">
+      ${FOOD_EMOJI(k)} ${FOOD_NAME(k)} <span style="color:var(--green-deep);font-weight:700">×${n}</span>
+    </div>`;
+  }).join('');
+  tags.querySelectorAll('[data-ing]').forEach(el=>el.onclick=()=>toggleIng(el.dataset.ing));
+
+  const chosen=document.getElementById('chosenIngredients');
+  chosen.innerHTML = pickedIngredients.length? pickedIngredients.map(k=>`<span class="chip">${FOOD_EMOJI(k)} ${FOOD_NAME(k)}</span>`).join('')
+                                              : '<span style="color:#92400e;font-size:.9rem">选食材下锅 🍳</span>';
+
+  const rb=document.getElementById('recipeBook');
+  rb.innerHTML=RECIPES.map(r=>{
+    const need=r.need.map(k=>FOOD_NAME(k)).join(' + ');
+    return `<div class="recipe"><b>${r.emoji} ${r.name}</b><div class="need">需要：${need}</div><div style="color:var(--amber);font-size:.78rem">售价 ${r.sell}</div></div>`;
+  }).join('');
+
+  const dl=document.getElementById('dishList');
+  const names=Object.keys(S.dishes);
+  dl.innerHTML = names.length ? names.map(n=>{
+    const d=S.dishes[n];
+    return `<div class="item-row"><span class="ic">${d.emoji}</span><div class="name"><b>${n}</b><small>${d.stars} · ${d.comment}</small></div><span class="price">${d.sell} 金币</span></div>`;
+  }).join('') : '<p style="color:var(--ink-3)">还没做过菜，去开火试试 🔥</p>';
+}
+function toggleIng(k){
+  const n=(S.crops[k]||0)+(S.products[k]||0);
+  if(pickedIngredients.includes(k)){
+    pickedIngredients=pickedIngredients.filter(x=>x!==k);
+  }else{
+    if(pickedIngredients.length>=3){ toast('一次最多放3种食材哦'); return; }
+    if(n<=0){ toast('仓库里没有这个食材了'); return; }
+    pickedIngredients.push(k);
+  }
+  renderCook();
+}
+function takeIngredient(k){
+  if((S.crops[k]||0)>0) S.crops[k]--;
+  else if((S.products[k]||0)>0) S.products[k]--;
+}
+function cook(){
+  if(pickedIngredients.length<2){ toast('至少选 2 种食材才能开火 🍳'); return; }
+  // 匹配食谱（顺序无关）
+  const set=[...pickedIngredients].sort().join(',');
+  const recipe=RECIPES.find(r=>[...r.need].sort().join(',')===set);
+
+  // 扣食材
+  pickedIngredients.forEach(takeIngredient);
+
+  let dish;
+  if(recipe){
+    dish={name:recipe.name, emoji:recipe.emoji, sell:recipe.sell, stars:'⭐⭐⭐⭐⭐', comment:'完美复刻经典食谱，香气扑鼻！', known:true};
+    toast(`🎉 做出名菜「${recipe.name}」！`);
+    addLog(`烹饪出${recipe.name}`);
+  }else{
+    dish=createDish(pickedIngredients);
+    toast(`🤖 AI 主厨为你自创了「${dish.name}」！`);
+    addLog(`AI自创菜品「${dish.name}」`);
+  }
+  S.dishes[dish.name]=dish;
+  pickedIngredients=[];
+
+  const box=document.getElementById('cookResult');
+  const pan=document.getElementById('pan');
+  pan.classList.add('cooking');
+  box.classList.remove('show');
+  setTimeout(()=>{
+    pan.classList.remove('cooking');
+    box.innerHTML=`<div class="dish">${dish.emoji}</div>
+      <h3>${dish.known?'🍽️ 名菜出锅':'✨ AI 自创新菜'}：${dish.name}</h3>
+      <div class="stars">${dish.stars}</div>
+      <div class="ai-comment"><b>🤖 AI 主厨点评：</b>${dish.comment}</div>
+      <div style="color:var(--amber);font-weight:700">可售 ${dish.sell} 金币 · 已放入仓库</div>`;
+    box.classList.add('show');
+  },700);
+  renderAll();
+}
+/* 自创美食：规则 + 生成，模拟"涌现" */
+function createDish(ings){
+  const emojis=['🍲','🍛','🥘','🍝','🥗','🍱','🥣','🍜'];
+  const prefixes=['田园','秘制','黄金','彩虹','阳光','魔法','星空','招牌'];
+  const suffixes=['烩','小炒','拼盘','浓汤','盛宴','炒饭','焖锅','大餐'];
+  // 评分：食材数量 + 稀有度 + 是否有肉/奶
+  let score=ings.length*2;
+  ings.forEach(k=>{ if(['beef','pumpkin','strawberry'].includes(k)) score+=2; });
+  if(ings.includes('beef')) score+=2;
+  score=Math.min(5,Math.max(1,Math.round(score/2)));
+  const stars='⭐'.repeat(score)+'☆'.repeat(5-score);
+  const main=ings[Math.floor(Math.random()*ings.length)];
+  const name=prefixes[Math.floor(Math.random()*prefixes.length)]
+            +FOOD_NAME(main).slice(0,2)
+            +suffixes[Math.floor(Math.random()*suffixes.length)];
+  const comments=[
+    '搭配大胆又有层次，虽然没在任何食谱里见过，但意外地好吃！',
+    '食材之间的平衡不错，是一道有潜力的创意菜。',
+    '风味很有个性，AI 主厨建议再加点盐会很完美。',
+    '这次组合有点前卫，口感丰富，值得记录进农场食谱。'
+  ];
+  return {
+    name, emoji:emojis[Math.floor(Math.random()*emojis.length)],
+    sell: 30+score*18, stars,
+    comment: comments[score-1]||comments[0], known:false
+  };
+}
+
+/* ---- 商店 ---- */
+function renderShop(){
+  // 售卖清单
+  const sellRows=[];
+  CRY.forEach(k=>{ if(S.crops[k]>0) sellRows.push({ic:CROPS[k].emoji,name:CROPS[k].name,qty:S.crops[k],price:CROPS[k].sell,kind:'crop',key:k,desc:'自种作物'}); });
+  PROD.forEach(k=>{ if(S.products[k]>0) sellRows.push({ic:PRODUCTS[k].emoji,name:PRODUCTS[k].name,qty:S.products[k],price:PRODUCTS[k].sell,kind:'product',key:k,desc:'畜产品'}); });
+  Object.keys(S.dishes).forEach(n=>{ const d=S.dishes[n]; sellRows.push({ic:d.emoji,name:n,qty:1,price:d.sell,kind:'dish',key:n,desc:'烹饪美食'}); });
+  const sl=document.getElementById('sellList');
+  sl.innerHTML = sellRows.length ? sellRows.map(r=>`
+    <div class="item-row">
+      <span class="ic">${r.ic}</span>
+      <div class="name"><b>${r.name}</b><small>${r.desc} · 单价 ${r.price}</small></div>
+      <span class="qty">×${r.qty}</span>
+      <span class="price">${r.price*r.qty} 金币</span>
+      <button class="btn amber sm" data-sell="${r.kind}|${r.key}">卖出</button>
+    </div>`).join('') : '<p style="color:var(--ink-3)">仓库空空的，先去种田养殖吧～</p>';
+  sl.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{
+    const [kind,key]=b.dataset.sell.split('|'); sellItem(kind,key);
+  });
+
+  // 基础购买
+  const base=[
+    ...CRY.map(k=>({type:'seed',key:k,ic:CROPS[k].emoji,name:CROPS[k].name+'种子',desc:`${CROPS[k].growDays}天成熟，售${CROPS[k].sell}`,cost:CROPS[k].seedCost})),
+    {type:'feed',key:'feed',ic:'🌾',name:'饲料',desc:'喂养牛羊必备',cost:5},
+    ...Object.keys(ANIMALS).map(k=>({type:'animal',key:k,ic:ANIMALS[k].emoji,name:ANIMALS[k].name,desc:ANIMALS[k].desc,cost:ANIMALS[k].cost}))
+  ];
+  document.getElementById('buyBase').innerHTML=base.map(it=>`
+    <div class="shop-item"><div class="ic">${it.ic}</div><b>${it.name}</b>
+      <div class="desc">${it.desc}</div><div class="cost">💰 ${it.cost}</div>
+      <button class="btn primary sm" data-buy="${it.type}|${it.key}" ${S.coins<it.cost?'disabled':''}>购买</button>
+    </div>`).join('');
+
+  // 宠物与装饰
+  const extras=[
+    ...Object.keys(PETS).map(k=>({type:'pet',key:k,ic:PETS[k].emoji,name:PETS[k].name,desc:PETS[k].desc,cost:PETS[k].cost,owned:S.pets.includes(k)})),
+    ...Object.keys(DECOS).map(k=>({type:'deco',key:k,ic:DECOS[k].emoji,name:DECOS[k].name,desc:DECOS[k].desc,cost:DECOS[k].cost,owned:S.decorations.includes(k)}))
+  ];
+  document.getElementById('buyExtras').innerHTML=extras.map(it=>`
+    <div class="shop-item"><div class="ic">${it.ic}</div><b>${it.name}</b>
+      <div class="desc">${it.desc}</div><div class="cost">💰 ${it.cost}</div>
+      <button class="btn ${it.owned?'ghost':'primary'} sm" data-buy="${it.type}|${it.key}"
+       ${it.owned||S.coins<it.cost?'disabled':''}>${it.owned?'已拥有':'购买'}</button>
+    </div>`).join('');
+
+  document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
+    const [type,key]=b.dataset.buy.split('|'); buyItem(type,key);
+  });
+
+  const oe=document.getElementById('ownedExtras');
+  const owned=[...S.decorations];
+  oe.innerHTML=owned.length?`<h3>🏡 我的装饰</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${owned.map(k=>`<span class="chip" style="background:var(--green-bg);border-radius:999px;padding:6px 14px">${DECOS[k].emoji} ${DECOS[k].name}</span>`).join('')}</div>`:'';
+}
+function sellItem(kind,key){
+  let val=0,label='';
+  if(kind==='crop'&&S.crops[key]>0){ val=CROPS[key].sell; S.crops[key]--; label=CROPS[key].name; }
+  else if(kind==='product'&&S.products[key]>0){ val=PRODUCTS[key].sell; S.products[key]--; label=PRODUCTS[key].name; }
+  else if(kind==='dish'&&S.dishes[key]){ val=S.dishes[key].sell; label=key; delete S.dishes[key]; }
+  if(val){ S.coins+=val; S.totalEarned+=val; addLog(`卖出${label}，获得 ${val} 金币`); toast(`💰 卖出${label}，+${val} 金币`); renderAll(); }
+}
+function sellAll(){
+  let total=0,count=0;
+  CRY.forEach(k=>{ const n=S.crops[k]||0; total+=n*CROPS[k].sell; count+=n; S.crops[k]=0; });
+  PROD.forEach(k=>{ const n=S.products[k]||0; total+=n*PRODUCTS[k].sell; count+=n; S.products[k]=0; });
+  Object.keys(S.dishes).forEach(n=>{ total+=S.dishes[n].sell; count++; delete S.dishes[n]; });
+  if(count===0){ toast('没有可卖的东西'); return; }
+  S.coins+=total; S.totalEarned+=total;
+  addLog(`一键卖出 ${count} 件商品，获得 ${total} 金币`);
+  toast(`💰 卖出 ${count} 件，共 +${total} 金币！`);
+  renderAll();
+}
+function buyItem(type,key){
+  let cost=0,label='';
+  if(type==='seed'){ cost=CROPS[key].seedCost; label=CROPS[key].name+'种子'; }
+  else if(type==='feed'){ cost=5; label='饲料'; }
+  else if(type==='animal'){ cost=ANIMALS[key].cost; label=ANIMALS[key].name; }
+  else if(type==='pet'){ cost=PETS[key].cost; label=PETS[key].name; }
+  else if(type==='deco'){ cost=DECOS[key].cost; label=DECOS[key].name; }
+  if(S.coins<cost){ toast('金币不够啦，先卖点东西 💰'); return; }
+  S.coins-=cost;
+  if(type==='seed') S.seeds[key]=(S.seeds[key]||0)+1;
+  else if(type==='feed') S.feed++;
+  else if(type==='animal') S.animals.push({id:Date.now()%10000+(Math.random()*1000|0),type:key,fedDay:null,daysFed:0,mood:50,_bubble:''});
+  else if(type==='pet'){ if(S.pets.includes(key)){toast('已经有了');return;} S.pets.push(key); }
+  else if(type==='deco'){ if(S.decorations.includes(key)){toast('已经有了');return;} S.decorations.push(key); }
+  addLog(`购买${label}，花费 ${cost} 金币`);
+  if(type==='deco'){
+    toast(`🏡 买到了${label}！农场等级升到 ${levelOf()} 级 ⬆️`);
+    addLog(`装饰加成生效，农场等级提升到 ${levelOf()} 级`);
+  }else{
+    toast(`🛒 买到了${label}！`);
+  }
+  renderAll();
+}
+
+/* ---- AI 助手 ---- */
+function renderAssistant(){
+  const g=document.getElementById('assistantGreeting');
+  const ready=countReady();
+  g.innerHTML=`你好，我是农场小智 🤖 。现在是第 <b>${S.day}</b> 天，你有 <b>${money(S.coins)}</b> 金币。`
+    +(ready?`我注意到有 <b>${ready}</b> 块地里的作物成熟了，别忘了收割哦！`:'');
+}
+function countReady(){ return S.plots.filter((p,i)=>p&&S.day-p.plantedDay>=growDays(i,p.crop)).length; }
+function giveAdvice(){
+  const tips=[];
+  const ready=countReady();
+  if(ready>0) tips.push(`🌾 有 ${ready} 块地的作物成熟了！去"我的农场"收割，能换不少金币。`);
+  const empty=S.plots.filter(p=>!p).length;
+  if(empty>0){
+    const affordable=CRY.filter(k=>S.seeds[k]>0);
+    if(affordable.length) tips.push(`🌱 还有 ${empty} 块空地。建议种${CROPS[affordable[0]].name}——${CROPS[affordable[0]].growDays}天成熟、售价${CROPS[affordable[0]].sell}，性价比不错。`);
+    else tips.push('🌱 空地较多但没有种子了，去商店补点种子吧。');
+  }
+  const hungry=S.animals.filter(a=>a.fedDay!==S.day);
+  if(hungry.length) tips.push(`🐄 有 ${hungry.length} 只牲畜今天还没喂。${S.feed>0?'饲料充足，快去喂':'饲料不足，先去商店买'}。`);
+  if(S.coins<20) tips.push('💰 金币偏少，可以把仓库里的作物和畜产品卖给官方商店回血。');
+  // 推荐菜谱
+  const canCook=RECIPES.find(r=>r.need.every(k=>(S.crops[k]||0)+(S.products[k]||0)>0));
+  if(canCook) tips.push(`🍳 食材够做「${canCook.name}」了，售价 ${canCook.sell}，比单卖原料更划算！`);
+  else tips.push('🍳 试试用不同食材组合，让 AI 主厨帮你自创一道新菜，可能卖出更高的价格。');
+  if(S.decorations.length===0) tips.push('🏡 攒点金币买装饰提升农场等级吧，等级越高越有成就感！');
+  const upIdx=S.soils.findIndex(x=>SOIL_ORDER.indexOf(x)<SOIL_ORDER.length-1);
+  if(upIdx>=0){
+    const nx=SOIL_ORDER[SOIL_ORDER.indexOf(S.soils[upIdx])+1];
+    tips.push(`🪴 第 ${upIdx+1} 块地可升级为${SOILS[nx].name}（💰${SOILS[nx].cost}）：产量×${SOILS[nx].yield}、成熟快${Math.round((1-SOILS[nx].timeMul)*100)}%，长期很划算！`);
+  }
+  document.getElementById('adviceList').innerHTML=tips.map(t=>`<div class="tip-item">${t}</div>`).join('');
+  toast('分析完成，为你生成了 '+tips.length+' 条建议 ✨');
+}
+
+/* =========================================================
+   事件绑定
+   ========================================================= */
+document.getElementById('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-tab]'); if(!b) return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(b.dataset.tab).classList.add('active');
+});
+document.querySelectorAll('[data-goto]').forEach(a=>a.onclick=e=>{
+  e.preventDefault();
+  document.querySelector(`#tabs button[data-tab="${a.dataset.goto}"]`).click();
+});
+/* 黄色箭头 + 黄色卡通滑块：左右翻动/拖动查看全部功能区 */
+(function(){
+  const tabsEl=document.getElementById('tabs');
+  const left=document.getElementById('tabArrowLeft');
+  const right=document.getElementById('tabArrowRight');
+  const sc=document.getElementById('tabScroller');
+  const track=document.getElementById('tsTrack');
+  const thumb=document.getElementById('tsThumb');
+  if(!tabsEl||!left||!right) return;
+  function maxScroll(){ return Math.max(0,tabsEl.scrollWidth-tabsEl.clientWidth); }
+  const step=()=>Math.max(160,tabsEl.clientWidth*0.55);
+  left.onclick=()=>tabsEl.scrollBy({left:-step(),behavior:'smooth'});
+  right.onclick=()=>tabsEl.scrollBy({left:step(),behavior:'smooth'});
+
+  let thumbW=0, travel=0;
+  function layout(){
+    const max=maxScroll();
+    const overflow=max>2;
+    left.style.visibility=overflow?'visible':'hidden';
+    right.style.visibility=overflow?'visible':'hidden';
+    left.disabled=tabsEl.scrollLeft<=2;
+    right.disabled=tabsEl.scrollLeft>=max-2;
+    if(!sc||!track||!thumb) return;
+    sc.classList.toggle('hide',!overflow);
+    if(!overflow) return;
+    const tw=track.clientWidth;
+    thumbW=Math.min(tw-4,Math.max(64,Math.min(tw*0.72, tw*tabsEl.clientWidth/tabsEl.scrollWidth)));
+    travel=Math.max(1,tw-thumbW-4);
+    thumb.style.width=thumbW+'px';
+    thumb.style.left=(2+(tabsEl.scrollLeft/max)*travel)+'px';
+  }
+  tabsEl.addEventListener('scroll',layout);
+  window.addEventListener('resize',layout);
+  window.addEventListener('load',layout);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layout);
+  if(typeof ResizeObserver!=='undefined'){ new ResizeObserver(layout).observe(tabsEl); }
+
+  /* 拖动滑块 */
+  if(sc&&track&&thumb){
+    let drag=null;
+    const setFromThumbLeft=lx=>{
+      const max=maxScroll();
+      tabsEl.scrollLeft=Math.max(0,Math.min(1,(lx-2)/travel))*max;
+    };
+    const pointX=e=>e.touches?e.touches[0].clientX:e.clientX;
+    thumb.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      drag={startX:pointX(e),startLeft:parseFloat(thumb.style.left)||2,id:e.pointerId};
+      try{thumb.setPointerCapture(e.pointerId);}catch(_){}
+      thumb.classList.add('dragging');
+    });
+    thumb.addEventListener('pointermove',e=>{
+      if(!drag) return;
+      e.preventDefault();
+      const dx=pointX(e)-drag.startX;
+      const lx=Math.max(2,Math.min(2+travel,drag.startLeft+dx));
+      setFromThumbLeft(lx);
+      // 立即跟手（scroll 事件是异步的）
+      thumb.style.left=lx+'px';
+    });
+    const endDrag=e=>{
+      if(!drag) return;
+      drag=null;
+      thumb.classList.remove('dragging');
+      layout();
+    };
+    thumb.addEventListener('pointerup',endDrag);
+    thumb.addEventListener('pointercancel',endDrag);
+    thumb.addEventListener('lostpointercapture',endDrag);
+    /* 点轨道任意位置直接跳过去 */
+    track.addEventListener('pointerdown',e=>{
+      if(e.target===thumb||thumb.contains(e.target)) return;
+      const r=track.getBoundingClientRect();
+      const lx=Math.max(2,Math.min(2+travel,pointX(e)-r.left-thumbW/2));
+      setFromThumbLeft(lx);
+      layout();
+    });
+    /* 键盘也能微调（无障碍加分项） */
+    tabsEl.addEventListener('keydown',e=>{
+      if(e.key==='ArrowRight'){ tabsEl.scrollBy({left:step(),behavior:'smooth'}); }
+      if(e.key==='ArrowLeft'){ tabsEl.scrollBy({left:-step(),behavior:'smooth'}); }
+    });
+  }
+  layout();
+})();
+document.getElementById('saveNickname').onclick=saveNickname;
+document.getElementById('nicknameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') saveNickname(); });
+document.getElementById('editProfileBtn').onclick=()=>setEditorOpen(document.getElementById('profileEditor').classList.contains('collapsed'));
+// 已有昵称则默认收起选择栏，首次使用则展开
+setEditorOpen(!(S.farmer.name||'').trim());
+document.getElementById('farmerChip').onclick=()=>document.querySelector('#tabs button[data-tab="profile"]').click();
+document.getElementById('nextDayBtn').onclick=nextDay;
+document.getElementById('cookBtn').onclick=cook;
+document.getElementById('clearBtn').onclick=()=>{pickedIngredients=[];renderCook();};
+document.getElementById('sellAllBtn').onclick=sellAll;
+document.getElementById('adviceBtn').onclick=giveAdvice;
+document.getElementById('resetBtn').onclick=()=>{
+  if(confirm('确定要重开农场吗？当前进度会被清空。')){
+    S=freshState(); pickedIngredients=[]; saveGame(); renderAll(); toast('🌱 新农场开始啦！');
+  }
+};
+
+renderAll();
+</script>
+</body>
+</html>

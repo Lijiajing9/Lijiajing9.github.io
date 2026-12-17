@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 游戏研究与实践 · 期末大作业 · 李佳静</title>
+<style>
+  :root{
+    --ink:#2b2925; --ink-2:#565249; --ink-3:#918c82;
+    --paper:#fffdf9; --bg:#f7f4ed; --line:#e2dcd0; --line-soft:#eee9de;
+    --tape:rgba(160,158,152,.26);
+    /* 淡雅点缀色（低饱和莫兰迪） */
+    --sage:#7d9b86;      /* 鼠尾草绿 */
+    --sage-bg:#eef3ee;
+    --clay:#c08a6e;      /* 陶土橙 */
+    --clay-bg:#f8efe8;
+    --mist:#8099ad;      /* 雾蓝 */
+    --mist-bg:#edf2f6;
+    --gold:#b2a06a;      /* 旧金 */
+    --plum:#9b8497;      /* 淡紫 */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"SimSun","Songti SC","STSong",serif;
+    line-height:1.95;font-size:16.5px;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 22px}
+  code,pre,.mono{font-family:Consolas,"Courier New",monospace}
+  code.inline{background:#efedea;border:1px solid var(--line-soft);border-radius:4px;
+    padding:1px 7px;font-size:.85em}
+
+  /* ===== 页头：贴了胶带的实验记录纸 ===== */
+  .hero{
+    background:var(--paper);border-bottom:1px solid var(--line);
+    padding:64px 0 46px;position:relative;overflow:hidden;
+  }
+  .eyebrow{
+    display:inline-block;font-size:.85rem;letter-spacing:.35em;
+    color:var(--sage);border:1px solid var(--sage);border-radius:999px;
+    padding:4px 18px 4px 22px;margin-bottom:22px;background:var(--sage-bg);
+  }
+  .hero h1{font-size:2rem;font-weight:700;letter-spacing:.06em;line-height:1.5}
+  .hero .grad{color:var(--ink)}
+  .hero .lead{color:var(--ink-2);margin-top:14px;font-size:1.02rem;max-width:640px}
+  .hero .meta{margin-top:20px;color:var(--ink-3);font-size:.9rem;letter-spacing:.05em}
+  .hero .meta span{margin-right:16px}
+  .hero nav{margin-top:26px;display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--ink-2)}
+  .hero nav a{
+    color:var(--ink-2);text-decoration:none;border-bottom:1px dashed var(--ink-3);
+    padding-bottom:2px;background:none;transition:none;
+  }
+  .hero nav a:hover{color:#000;border-bottom-color:#000;transform:none;box-shadow:none}
+  .hero nav a.solid{background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:2px;padding:3px 12px}
+
+  /* ===== 贴纸 ===== */
+  .sticker{position:absolute;pointer-events:none;opacity:.9}
+  .tape{
+    position:absolute;width:110px;height:30px;background:var(--tape);
+    transform:rotate(-6deg);top:-14px;left:26px;border-left:1px dashed rgba(0,0,0,.12);
+    border-right:1px dashed rgba(0,0,0,.12);
+  }
+  .tape.r{left:auto;right:30px;transform:rotate(5deg)}
+  .card .tape{width:90px;height:24px}
+  .cta .tape{width:120px;height:28px}
+
+  /* ===== 章节标题 ===== */
+  .section{margin-top:56px}
+  .section-title{
+    font-size:1.35rem;letter-spacing:.12em;margin-bottom:6px;
+    display:flex;align-items:center;gap:14px;color:var(--ink);
+  }
+  .section-title .no{
+    flex:none;width:40px;height:40px;border:2px solid var(--sage);border-radius:50% 46% 52% 48%;
+    display:flex;align-items:center;justify-content:center;font-size:1.05rem;
+    background:var(--sage-bg);color:var(--sage);transform:rotate(-3deg);
+  }
+  .section:nth-of-type(2n) .section-title .no{border-color:var(--clay);color:var(--clay);background:var(--clay-bg)}
+  .section:nth-of-type(3n) .section-title .no{border-color:var(--mist);color:var(--mist);background:var(--mist-bg)}
+  .section-sub{color:var(--ink-3);font-size:.88rem;margin-bottom:20px;letter-spacing:.05em}
+  h3{font-size:1.05rem;margin:24px 0 12px;letter-spacing:.06em}
+  h3::before{content:"◆ ";color:var(--ink-3);font-size:.8em;vertical-align:2px}
+  h4{font-size:1rem;margin-bottom:6px}
+  p{margin:12px 0}
+  strong{color:var(--ink)}
+  .em{color:var(--ink)}
+
+  /* ===== 卡片 ===== */
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:4px;
+    padding:26px 30px;margin-bottom:22px;position:relative;
+    box-shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  .card.soft{background:var(--paper)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+
+  /* 对比理解卡 */
+  .compare .lab{
+    display:inline-block;font-size:.78rem;letter-spacing:.2em;color:#fff;
+    background:var(--clay);padding:3px 12px;border-radius:2px;margin-bottom:10px;
+  }
+  .compare .lab.formal{background:#fff;color:var(--mist);border:1px solid var(--mist)}
+  .compare.student-card{border-left:3px solid var(--clay)}
+  .compare.formal-card{border-left:3px solid var(--mist)}
+  .compare p{font-size:.95rem;color:var(--ink-2)}
+  .compare.student-card p b{color:var(--ink)}
+
+  /* 层次列表 */
+  .layer{
+    display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start;
+    padding:18px 0;border-bottom:1px dashed var(--line);
+  }
+  .layer:last-child{border-bottom:none}
+  .layer .num{
+    width:52px;height:52px;border:2px solid var(--mist);border-radius:50% 46% 52% 48%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-weight:700;font-size:1.15rem;background:var(--mist-bg);color:var(--mist);transform:rotate(-3deg);
+  }
+  .layer:nth-child(even) .num{border-color:var(--clay);color:var(--clay);background:var(--clay-bg)}
+  .layer .num small{font-size:.6rem;font-weight:400;opacity:.85}
+  .layer h4{font-size:1.02rem;margin-bottom:4px}
+  .layer p{font-size:.94rem;color:var(--ink-2);margin:4px 0}
+  .tag{
+    display:inline-block;font-size:.75rem;padding:2px 10px;border-radius:3px;
+    background:var(--sage-bg);border:1px solid #d6e4d8;color:var(--sage);margin:4px 6px 0 0;
+  }
+  .tag.hot{background:var(--clay);color:#fff;border-color:var(--clay)}
+
+  /* 案例卡 */
+  .case .head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .case .ic{
+    width:46px;height:46px;border-radius:4px;flex:none;
+    display:flex;align-items:center;justify-content:center;font-size:1.5rem;
+    background:var(--sage-bg);border:1px solid #d6e4d8;
+  }
+  .case:nth-child(even) .ic{background:var(--clay-bg);border-color:#ecd8c8}
+  .case h4{font-size:1.02rem}
+  .case .sub{font-size:.78rem;color:var(--ink-3)}
+  .case p{font-size:.93rem;color:var(--ink-2)}
+  .case .takeaway{
+    margin-top:12px;padding:10px 14px;border-radius:3px;
+    background:var(--sage-bg);border-left:3px solid var(--sage);font-size:.88rem;color:var(--ink);
+  }
+
+  /* 引用 */
+  .quote{
+    border-left:3px solid var(--gold);background:var(--paper);
+    padding:18px 22px;margin:18px 0;
+  }
+  .quote p{font-size:.98rem}
+  .quote .src{font-size:.8rem;color:var(--ink-3);margin-top:8px}
+
+  /* 洞察 */
+  .insight{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line-soft)}
+  .insight:last-child{border-bottom:none}
+  .insight .bulb{
+    flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);
+    border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:1rem;
+  }
+  .insight:nth-of-type(2n) .bulb{background:var(--sage);border-color:var(--sage)}
+  .insight:nth-of-type(3n) .bulb{background:var(--mist);border-color:var(--mist)}
+  .insight h4{font-size:1rem;margin-bottom:4px}
+  .insight p{font-size:.93rem;color:var(--ink-2)}
+
+  /* 蓝图流程 */
+  .flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:18px 0}
+  .flow .step{
+    flex:1;min-width:150px;background:#fff;border:1px solid var(--line);
+    border-radius:4px;padding:16px;text-align:center;position:relative;
+  }
+  .flow .step .n{font-size:.75rem;color:var(--ink-3);font-weight:700;letter-spacing:.1em}
+  .flow .step .t{font-weight:700;margin:6px 0;font-size:.98rem;color:var(--ink)}
+  .flow .step .d{font-size:.82rem;color:var(--ink-2)}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:.92rem;margin:14px 0;background:#fff}
+  th,td{padding:9px 12px;border:1px solid var(--line);text-align:left}
+  th{background:#efedea;color:var(--ink);font-weight:700;letter-spacing:.08em}
+  tr:nth-child(even){background:#faf9f7}
+
+  /* 代码块 */
+  pre{
+    background:#1c1c1c;color:#e8e6e1;border-radius:6px;padding:18px 20px;
+    overflow-x:auto;font-size:.82rem;line-height:1.65;margin:14px 0;
+  }
+
+  /* CTA */
+  .cta{
+    margin-top:34px;background:#5c7566;border-radius:4px;
+    padding:34px 38px;text-align:center;color:#fff;position:relative;
+  }
+  .cta h3{color:#fff;font-size:1.35rem;margin-bottom:8px}
+  .cta h3::before{content:none}
+  .cta p{opacity:.92;margin-bottom:22px}
+  .cta a{
+    display:inline-block;background:#fff;color:#4a6355;text-decoration:none;
+    font-weight:700;padding:12px 30px;border-radius:3px;transition:transform .18s ease;
+  }
+  .cta a:hover{transform:translateY(-2px)}
+
+  .refs{font-size:.84rem;color:var(--ink-2)}
+  .refs li{margin:6px 0}
+  footer{
+    border-top:1px solid var(--line);background:var(--paper);
+    margin-top:70px;padding:30px 0 44px;text-align:center;color:var(--ink-2);font-size:.86rem;position:relative;
+  }
+  footer a{color:var(--ink);text-decoration:none;border-bottom:1px dashed var(--ink-3)}
+
+  /* ===== 游戏元素装饰（黑白线条） ===== */
+  .sprite{position:absolute;pointer-events:none;opacity:.85;image-rendering:pixelated}
+  .sprite.float{animation:floaty 3.4s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}50%{transform:translateY(-7px) rotate(var(--rot,0deg))}}
+  /* 像素小人：用 em 方块拼的角色 */
+  .pixel-hero{display:inline-grid;grid-template-columns:repeat(7,5px);grid-template-rows:repeat(8,5px);filter:none}
+  .pixel-hero i{display:block;width:5px;height:5px}
+  .pixel-hero i.k{background:#141414}.pixel-hero i.w{background:#fff;border:1px solid #141414}
+
+  /* ===== 可拉开观看的案例（details 手风琴） ===== */
+  details.case{
+    background:var(--paper);border:1px solid var(--line);border-radius:4px;
+    padding:0;margin-bottom:16px;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.05);
+    overflow:hidden;
+  }
+  details.case summary{
+    list-style:none;cursor:pointer;padding:18px 54px 18px 22px;position:relative;
+    display:flex;align-items:center;gap:14px;transition:background .15s ease;
+  }
+  details.case summary::-webkit-details-marker{display:none}
+  details.case summary:hover{background:#faf9f7}
+  details.case summary .ic{
+    width:46px;height:46px;border-radius:4px;flex:none;display:flex;
+    align-items:center;justify-content:center;font-size:1.5rem;background:var(--mist-bg);border:1px solid #d8e4ee;
+  }
+  details.case:nth-of-type(2) summary .ic{background:var(--sage-bg);border-color:#d6e4d8}
+  details.case:nth-of-type(3) summary .ic{background:var(--clay-bg);border-color:#ecd8c8}
+  details.case:nth-of-type(4) summary .ic{background:#f3eef4;border-color:#e6dae6}
+  details.case summary h4{font-size:1.04rem;margin:0}
+  details.case summary .sub{font-size:.78rem;color:var(--ink-3)}
+  details.case summary .pull{
+    position:absolute;right:18px;top:50%;transform:translateY(-50%);
+    font-size:.78rem;color:var(--ink-2);border:1px solid var(--line);
+    border-radius:999px;padding:3px 12px;background:#fff;white-space:nowrap;
+  }
+  details.case summary .pull::after{content:" ↓";font-weight:700}
+  details.case[open] summary .pull::after{content:" ↑"}
+  details.case .case-body{padding:0 22px 22px;border-top:1px dashed var(--line)}
+  details.case .case-body > p{font-size:.93rem;color:var(--ink-2);margin-top:16px}
+
+  /* 拍立得剪报照片 */
+  .photo{
+    display:inline-block;background:#fff;border:1px solid var(--line);
+    padding:8px 8px 30px;margin:12px 4px 4px 0;box-shadow:0 2px 8px rgba(0,0,0,.12);
+    transform:rotate(-1.2deg);max-width:100%;position:relative;
+  }
+  .photo:nth-of-type(even){transform:rotate(1.4deg)}
+  .photo img{display:block;width:100%;max-width:420px;border:1px solid #e5e3df}
+  .photo figcaption{
+    position:absolute;left:0;right:0;bottom:7px;text-align:center;
+    font-size:.72rem;color:var(--ink-3);letter-spacing:.05em;
+    font-family:"SimSun","Songti SC",serif;
+  }
+
+  /* 点一下"抽卡"式提示条 */
+  .hintbar{
+    border:1.5px dashed var(--ink);background:#fff;border-radius:4px;
+    padding:14px 18px;margin:18px 0;font-size:.93rem;text-align:center;position:relative;
+  }
+  .hintbar b{letter-spacing:.08em}
+
+  /* 收起/展开按钮 */
+  .pull-btn{
+    font-family:inherit;font-size:.78rem;color:var(--ink-2);cursor:pointer;
+    border:1px solid var(--ink);border-radius:999px;background:#fff;padding:4px 14px;
+    transition:background .15s ease,color .15s ease;
+  }
+  .pull-btn:hover{background:var(--ink);color:#fff}
+  /* 层次标签折叠态 */
+  #layersCard.collapsed .layer .tag{display:none}
+  #layersCard.collapsed .layer{padding:12px 0}
+  #layersCard .layer .tag{transition:opacity .2s ease}
+
+  /* 滚动进入动画 */
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
+  /* ===== 火柴小人 ===== */
+  .warn-card{text-align:center;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+  .warn-card:hover{transform:translateY(-3px);box-shadow:0 6px 14px -8px rgba(0,0,0,.25)}
+  .warn-card:active{transform:translateY(0)}
+  .stick{width:64px;height:82px;overflow:visible;display:block;margin:0 auto 4px}
+  .stick .ln{stroke:currentColor;stroke-width:3.4;stroke-linecap:round;fill:none}
+  .stick .hd{fill:#fff;stroke:currentColor;stroke-width:3.4}
+  .stick .accent{fill:currentColor;stroke:none}
+  .stick-tip{font-size:.72rem;color:var(--ink-3);letter-spacing:.05em}
+
+  @keyframes sk-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px) rotate(-5deg)}40%{transform:translateX(3px) rotate(5deg)}60%{transform:translateX(-2px) rotate(-4deg)}80%{transform:translateX(2px) rotate(3deg)}}
+  @keyframes sk-spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+  @keyframes sk-hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-11px)}55%{transform:translateY(0)}75%{transform:translateY(-4px)}}
+  @keyframes sk-sweat{0%{transform:translateY(0);opacity:1}100%{transform:translateY(16px);opacity:0}}
+  .stick.go-shake{animation:sk-shake .55s ease}
+  .stick.go-spin{animation:sk-spin .75s ease}
+  .stick.go-hop{animation:sk-hop .7s ease}
+  .stick.go-shake .drop{animation:sk-sweat .55s ease}
+
+  /* 打架彩蛋 */
+  .fight-box{margin-top:16px;border:1.5px dashed var(--ink);border-radius:6px;padding:14px 18px;
+    background:#fff;text-align:center;position:relative;overflow:hidden}
+  .fight-box .mini-title{font-size:.85rem;color:var(--ink-2);margin-bottom:6px}
+  .fight-stage{display:flex;align-items:center;justify-content:center;gap:26px;height:96px}
+  .fighter{width:70px;height:92px}
+  .fighter .ln{stroke:currentColor;stroke-width:3.6;stroke-linecap:round;fill:none}
+  .fighter .hd{fill:#fff;stroke:currentColor;stroke-width:3.6}
+  .fighter.a{color:var(--clay)} .fighter.b{color:var(--mist)}
+  .fighter .arm{transform-box:fill-box;transform-origin:0% 50%}
+  @keyframes lungeA{0%,100%{transform:translateX(0)}50%{transform:translateX(22px)}}
+  @keyframes lungeB{0%,100%{transform:translateX(0)}50%{transform:translateX(-22px)}}
+  @keyframes swingA{0%,100%{transform:rotate(0)}50%{transform:rotate(-72deg)}}
+  @keyframes swingB{0%,100%{transform:rotate(0)}50%{transform:rotate(72deg)}}
+  .fighting .fighter.a{animation:lungeA .38s ease-in-out infinite}
+  .fighting .fighter.b{animation:lungeB .38s ease-in-out infinite}
+  .fighting .fighter.a .arm{animation:swingA .38s ease-in-out infinite}
+  .fighting .fighter.b .arm{animation:swingB .38s ease-in-out infinite}
+  .bang{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) scale(.3);
+    font-size:1.5rem;font-weight:700;color:var(--gold);opacity:0;pointer-events:none}
+  .fighting .bang{animation:bangpop .38s ease-in-out infinite}
+  @keyframes bangpop{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(8deg)}}
+  .fight-btn{font-family:inherit;font-size:.8rem;cursor:pointer;border:1px solid var(--ink);
+    background:var(--ink);color:#fff;border-radius:999px;padding:5px 16px;margin-top:6px}
+  .fight-btn:hover{background:var(--clay);border-color:var(--clay)}
+  @media(prefers-reduced-motion:reduce){
+    .stick.go-shake,.stick.go-spin,.stick.go-hop,.stick.go-shake .drop,
+    .fighting .fighter,.fighting .fighter .arm,.fighting .bang{animation:none}
+  }
+
+  /* ===== 分步导览：一步一步看四大系统 ===== */
+  .stepper{margin:18px 0}
+  .stepper .step-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .stepper .step-tab{
+    flex:1;min-width:120px;cursor:pointer;font-family:inherit;text-align:left;
+    border:1px solid var(--line);border-radius:6px;background:#fff;padding:11px 13px;
+    transition:all .18s ease;position:relative;
+  }
+  .stepper .step-tab:hover{border-color:var(--sage);transform:translateY(-2px)}
+  .stepper .step-tab.active{
+    border-color:var(--sage);background:var(--sage-bg);box-shadow:0 5px 14px -8px var(--sage);
+  }
+  .stepper .step-tab .sn{
+    display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;
+    border:1.6px solid var(--sage);border-radius:50% 44% 52% 46%;color:var(--sage);
+    font-size:.8rem;font-weight:700;margin-right:6px;background:#fff;
+  }
+  .stepper .step-tab.active .sn{background:var(--sage);color:#fff}
+  .stepper .step-tab .st{font-weight:700;font-size:.95rem;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .stepper .step-tab .st .emo{font-size:1.25rem;line-height:1}
+  .stepper .step-tab:nth-child(2) .sn{border-color:var(--clay);color:var(--clay)}
+  .stepper .step-tab:nth-child(2).active{background:var(--clay-bg);border-color:var(--clay);box-shadow:0 5px 14px -8px var(--clay)}
+  .stepper .step-tab:nth-child(2).active .sn{background:var(--clay);color:#fff}
+  .stepper .step-tab:nth-child(3) .sn{border-color:var(--mist);color:var(--mist)}
+  .stepper .step-tab:nth-child(3).active{background:var(--mist-bg);border-color:var(--mist);box-shadow:0 5px 14px -8px var(--mist)}
+  .stepper .step-tab:nth-child(3).active .sn{background:var(--mist);color:#fff}
+  .stepper .step-tab:nth-child(4) .sn{border-color:var(--gold);color:#8a7a45}
+  .stepper .step-tab:nth-child(4).active{background:#f7f3e4;border-color:var(--gold);box-shadow:0 5px 14px -8px var(--gold)}
+  .stepper .step-tab:nth-child(4).active .sn{background:var(--gold);color:#fff}
+  .stepper .step-panel{
+    border:1px solid var(--line);border-radius:6px;background:#fff;padding:20px 22px;
+    min-height:150px;display:none;animation:stepfade .35s ease;
+  }
+  .stepper .step-panel.active{display:block}
+  @keyframes stepfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .stepper .step-panel .sp-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .stepper .step-panel .sp-ic{font-size:2rem}
+  .stepper .step-panel h4{margin:0;font-size:1.1rem}
+  .stepper .step-panel .sp-tag{font-size:.75rem;color:var(--ink-3);letter-spacing:.06em}
+  .stepper .step-panel ul{margin:8px 0 0;padding-left:20px}
+  .stepper .step-panel li{margin:6px 0;font-size:.93rem;color:var(--ink-2)}
+  .stepper .step-panel .sp-ai{
+    margin-top:14px;padding:10px 14px;border-left:3px solid var(--sage);
+    background:var(--sage-bg);font-size:.88rem;border-radius:2px;
+  }
+  .stepper .step-panel:nth-child(3) .sp-ai{border-left-color:var(--clay);background:var(--clay-bg)}
+  .stepper .step-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}
+  .stepper .step-count{font-size:.82rem;color:var(--ink-3)}
+  .stepper .step-btns{display:flex;gap:8px}
+  .stepper .step-btns button{
+    font-family:inherit;font-size:.8rem;cursor:pointer;border:1px solid var(--ink);
+    background:#fff;color:var(--ink);border-radius:999px;padding:5px 15px;
+  }
+  .stepper .step-btns button:hover{background:var(--ink);color:#fff}
+  .stepper .step-btns button:disabled{opacity:.4;cursor:not-allowed}
+  .stepper .step-btns button:disabled:hover{background:#fff;color:var(--ink)}
+  @media(prefers-reduced-motion:reduce){.stepper .step-panel{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <!-- 贴纸：胶带 + 手绘星 + 箭头 -->
+  <div class="tape"></div>
+  <div class="tape r"></div>
+  <svg class="sticker" style="right:6%;top:52px;transform:rotate(10deg)" width="70" height="70" viewBox="0 0 70 70">
+    <path d="M35 6 L41 27 L63 27 L45 40 L52 62 L35 48 L18 62 L25 40 L7 27 L29 27 Z"
+          fill="none" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M30 32 l5 5 l9 -11" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <svg class="sticker" style="right:16%;bottom:14px;transform:rotate(-8deg)" width="120" height="46" viewBox="0 0 120 46">
+    <path d="M4 38 C 30 10, 62 44, 116 12" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M104 8 L118 11 L108 22" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <!-- 游戏角色装饰：像素蘑菇怪 + 史莱姆 + 小怪兽（黑白线条） -->
+  <svg class="sprite float" style="left:5%;top:14px;--rot:-6deg" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+    <path d="M14 34 h44 v6 h6 v20 h-8 v6 H20 v-6 h-8 V40 h6 z" fill="#fff" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M8 34 q4-26 28-26 q24 0 28 26 z" fill="#efedea" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="24" cy="20" r="4.5" fill="#fff" stroke="#141414" stroke-width="2"/>
+    <circle cx="48" cy="17" r="3.5" fill="#fff" stroke="#141414" stroke-width="2"/>
+    <rect x="24" y="45" width="7" height="9" fill="#141414"/>
+    <rect x="41" y="45" width="7" height="9" fill="#141414"/>
+    <path d="M30 58 q6 5 12 0" fill="none" stroke="#141414" stroke-width="2"/>
+  </svg>
+  <svg class="sprite float" style="right:5%;top:150px;--rot:8deg;animation-delay:.8s" width="58" height="52" viewBox="0 0 58 52" aria-hidden="true">
+    <path d="M6 44 q0-34 23-34 q23 0 23 34 z" fill="#fff" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M18 30 h6 M34 30 h6" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+    <path d="M22 39 q7 6 14 0" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"/>
+    <path d="M12 44 h34" stroke="#141414" stroke-width="2"/>
+  </svg>
+  <svg class="sprite" style="left:44%;top:22px;transform:rotate(12deg)" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+    <path d="M4 9 L17 3 L30 9 L28 25 L17 31 L6 25 Z" fill="none" stroke="#141414" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="11" y="14" width="4" height="4" fill="#141414"/>
+    <rect x="20" y="14" width="4" height="4" fill="#141414"/>
+    <path d="M13 23 q4 3 8 0" fill="none" stroke="#141414" stroke-width="1.8"/>
+  </svg>
+
+  <div class="wrap">
+    <span class="eyebrow">人工智能课程 · 期末大作业</span>
+    <h1>AI 游戏：<span class="grad">从研究学习到亲手实践</span></h1>
+    <p class="lead">先弄懂"游戏里的 AI 到底是什么、改变了什么"，再把理解落到一个能玩的 AI 农场游戏里。这份作业分两部分：下面是我的研究剖析，最后是我的实践成果。</p>
+    <div class="meta"><span>李佳静</span>·<span>数据科学与大数据技术</span>·<span>2026 年 12 月</span></div>
+    <nav>
+      <a href="#part1">① 什么是游戏 AI</a>
+      <a href="#part2">② 应用层次</a>
+      <a href="#part3">③ 案例剖析</a>
+      <a href="#part4">④ 我的理解</a>
+      <a href="#part5">⑤ 实践蓝图</a>
+      <a href="game.html" class="solid">→ 直接去玩游戏</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ========== 开篇 ========== -->
+<section class="section" style="margin-top:42px">
+  <div class="card soft">
+    <span class="tape"></span>
+    <h3 style="margin-top:0">写在最前面：这份作业我打算怎么完成</h3>
+    <p>老师布置的期末大作业是"对 AI 游戏的研究学习，并在个人网站展示成果"。我把它拆成了一条完整的链条：</p>
+    <div class="flow">
+      <div class="step"><div class="n">STEP 1</div><div class="t">查资料 · 搞懂概念</div><div class="d">AI 游戏是什么，和传统游戏差在哪</div></div>
+      <div class="step"><div class="n">STEP 2</div><div class="t">拆层次 · 看应用</div><div class="d">AI 在游戏里具体的六个用武之地</div></div>
+      <div class="step"><div class="n">STEP 3</div><div class="t">剖案例 · 学设计</div><div class="d">从《星露谷》到生成式 NPC</div></div>
+      <div class="step"><div class="n">STEP 4</div><div class="t">做游戏 · 落地实践</div><div class="d">亲手做一个 AI 农场游戏</div></div>
+    </div>
+    <p style="margin-bottom:0"><strong>核心认识：</strong>研究不是为了让页面好看，而是为了让我做游戏时知道"我到底在用 AI 做什么"。下面每一部分，我都会先写"我作为大一新生怎么理解"，再写"查到的严谨说法"，最后落到"这对我做游戏有什么启发"。</p>
+  </div>
+</section>
+
+<!-- ========== 第一部分 ========== -->
+<section class="section" id="part1">
+  <h2 class="section-title"><span class="no">1</span>什么是"游戏 AI"</h2>
+  <p class="section-sub">先厘清一个最容易混的点：游戏 AI ≠ 游戏里"看起来聪明的角色"。</p>
+
+  <div class="grid2">
+    <div class="card compare student-card">
+      <span class="tape r"></span>
+      <span class="lab student">我一开始的理解</span>
+      <p>我以前以为"AI 游戏"就是游戏里那些会追着我打、会走路的怪物和 NPC。就像玩《星露谷物语》时，村民按固定时间表和路线走来走去，我觉得"这也算 AI 吧？"</p>
+    </div>
+    <div class="card compare formal-card">
+      <span class="tape"></span>
+      <span class="lab formal">查到的严谨说法</span>
+      <p>游戏 AI（Game AI）指的是<strong>用算法模拟人类或其他智能体的行为与决策</strong>，让游戏世界能"响应玩家"。它既包括传统的<strong>规则驱动</strong>（状态机、行为树），也包括现在的<strong>深度学习 / 生成式 AI</strong>。村民按时刻表行动只是最基础的脚本，并不是真正"会思考"的 AI。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="tape r"></span>
+    <h3>关键分野：规则驱动 → 深度学习</h3>
+    <p>这是我在资料里看到的一条主线，也是理解所有游戏 AI 的钥匙：</p>
+    <table>
+      <tr><th>维度</th><th>传统游戏 AI（规则驱动）</th><th>新一代游戏 AI（学习驱动）</th></tr>
+      <tr><td>决策方式</td><td>if-else、状态机、行为树、寻路（A*/NavMesh）</td><td>强化学习、神经网络、大语言模型</td></tr>
+      <tr><td>可预测性</td><td>高，玩家能背出规律</td><td>低，行为会随玩家变化</td></tr>
+      <tr><td>典型例子</td><td>《马里奥》里来回走的蘑菇怪</td><td>会记住你送礼的 NPC、会针对你战术的 Boss</td></tr>
+      <tr><td>优点 / 缺点</td><td>可控、省算力 / 呆板、容易被摸透</td><td>灵活、有"灵魂" / 算力大、黑盒难调试</td></tr>
+    </table>
+    <div class="quote">
+      <p>业界的普遍做法是<strong>混合模式</strong>：核心规则仍由脚本保证稳定，局部行为引入 AI 优化。网易伏羲的资料就提到，要在"拟真度与性能之间寻求平衡"。</p>
+      <div class="src">参考：网易伏羲《游戏AI：重塑互动体验的智能引擎》</div>
+    </div>
+    <p><strong>对我的启发：</strong>我做农场游戏时也采用混合模式——作物生长、金币结算这种必须稳定的部分用确定性规则；而"AI 助手建议""自创美食点评"这种需要灵活响应的部分才交给智能逻辑。</p>
+  </div>
+</section>
+
+<!-- ========== 第二部分 ========== -->
+<section class="section" id="part2">
+  <h2 class="section-title"><span class="no">2</span>AI 在游戏里的六个用武之地</h2>
+  <p class="section-sub">这是我把资料归纳后整理出的"应用地图"，基本覆盖了游戏 AI 的全景。</p>
+
+  <div class="card" id="layersCard">
+    <span class="tape"></span>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:6px">
+      <button id="toggleLayers" class="pull-btn">− 收起技术标签</button>
+    </div>
+    <div class="layer">
+      <div class="num">01<small>我觉得最酷</small></div>
+      <div>
+        <h4>智能 NPC 与对话</h4>
+        <p>让 NPC 不再只会说固定台词。生成式代理人（Generative Agents）能记住和玩家的互动、有自己的日程和情绪，甚至会自发产生"没写进剧本"的故事。</p>
+        <span class="tag">行为树 / 效用系统</span><span class="tag">大语言模型</span><span class="tag">长期记忆</span><span class="tag hot">前沿</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="num">02<small>省最多人力</small></div>
+      <div>
+        <h4>程序化内容生成（PCG）</h4>
+        <p>用算法自动生成地图、地形、关卡和道具。《我的世界》的无限世界、《无人深空》数以亿计的行星，都靠它。现在结合 GAN 和扩散模型，还能批量生成角色立绘和场景。</p>
+        <span class="tag">PCG</span><span class="tag">GAN / 自回归</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="num">03<small>最影响体验</small></div>
+      <div>
+        <h4>动态难度调节（DDA）</h4>
+        <p>悄悄根据玩家水平调整难度：你太强就增强敌人，你卡关就多掉点资源。目的是让人一直处在"有挑战但不崩溃"的心流状态。</p>
+        <span class="tag">玩家行为分析</span><span class="tag">强化学习</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="num">04<small>最有"灵魂"</small></div>
+      <div>
+        <h4>剧情与叙事生成</h4>
+        <p>AI Dungeon 用大模型创造无限剧情；研究者用大模型搭建"斯坦福小镇"，25 个 AI 角色自主生活、办派对、传八卦。玩家从"体验故事"变成"和 AI 一起创造故事"。</p>
+        <span class="tag">LLM</span><span class="tag">自然语言交互</span><span class="tag hot">前沿</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="num">05<small>最幕后</small></div>
+      <div>
+        <h4>AI 辅助开发与测试</h4>
+        <p>让 AI 扮演"永不疲倦的测试玩家"反复跑图找 Bug。育碧的 Haori 系统、《荒野大镖客 2》后期都用 AI 发现漏洞；大模型还能帮忙生成行为树代码和编辑器脚本。</p>
+        <span class="tag">自动化测试</span><span class="tag">代码生成</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="num">06<small>最懂玩家</small></div>
+      <div>
+        <h4>玩家建模与个性化</h4>
+        <p>分析玩家在哪一关退出、哪些武器过强，据此调整平衡和内容推荐。网易《逆水寒》手游的"AI 大模型竞技场"就让人设模型生成符合角色设定的实时对话。</p>
+        <span class="tag">数据挖掘</span><span class="tag">个性化推荐</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card soft">
+    <span class="tape r"></span>
+    <p style="margin:0"><strong>一句话总结：</strong>传统 AI 让游戏"能玩"，现代 AI 让游戏"会回应你"。我做的农场游戏里，NPC 助手、菜谱评分、宠物行为，分别对应上面的第 1、4、6 类——虽然是用规则简化实现，但设计思路是从这些真实应用里学来的。</p>
+  </div>
+</section>
+
+<!-- ========== 第三部分 ========== -->
+<section class="section" id="part3">
+  <h2 class="section-title"><span class="no">3</span>四个经典案例剖析</h2>
+  <p class="section-sub">光讲概念太抽象。我挑了四个最能说明问题的案例，每个都写了"它做了什么 → 我学到什么"。</p>
+
+  <div class="hintbar"><b>👆 点一下卡片标题可以"拉开"看详情和游戏截图</b>　—— 再点一次收起，像翻实验记录本一样</div>
+
+  <details class="case" open>
+    <summary><div class="ic">🌾</div><div><h4>《星露谷物语》</h4><div class="sub">传统 NPC 的"天花板"</div></div><span class="pull">拉开</span></summary>
+    <div class="case-body">
+      <p>村民严格按日程表行动，有亲情友情爱情设定和好感度系统。送喜欢的礼物会涨好感、触发剧情。但除特殊剧情外，NPC 之间几乎不交流，你照攻略能精确知道某人某刻在哪。</p>
+      <figure class="photo">
+        <img src="images/stardew.png" alt="星露谷物语 NPC 对话画面">
+        <figcaption>图 · 村民 Linus 的对话 —— 台词固定、按日程出现，是规则 AI 的典型</figcaption>
+      </figure>
+      <div class="takeaway">💡 <b>我学到：</b>"好感度 + 日程表"就是最经典的规则 AI。它让世界有秩序感，但角色没有真正的"灵魂"——这正是我要在农场游戏里用 AI 助手去补的缺口。</div>
+    </div>
+  </details>
+
+  <details class="case">
+    <summary><div class="ic">🌍</div><div><h4>《我的世界》/《无人深空》</h4><div class="sub">程序化生成的规模魔法</div></div><span class="pull">拉开</span></summary>
+    <div class="case-body">
+      <p>《我的世界》用算法生成无限地形、结构和生物群落；《无人深空》用程序生成造出数十亿颗各有生态的行星。开发者只需定规则，世界自己"长"出来。</p>
+      <figure class="photo">
+        <img src="images/minecraft.png" alt="我的世界程序化生成的地形">
+        <figcaption>图 · 算法生成的方块地形 —— 人只写规则，世界自己长出来</figcaption>
+      </figure>
+      <div class="takeaway">💡 <b>我学到：</b>AI 不一定是"聪明的角色"，也可以是"高效的造世界工具"。我的农场里"随机天气 / 随机事件"就是这种思路的迷你版。</div>
+    </div>
+  </details>
+
+  <details class="case">
+    <summary><div class="ic">🏘️</div><div><h4>斯坦福"小镇"实验</h4><div class="sub">生成式代理人的里程碑</div></div><span class="pull">拉开</span></summary>
+    <div class="case-body">
+      <p>研究者用大模型构建了 25 个 AI 角色的小镇。角色能记住经历、规划日程、用自然语言社交。你只要告诉一个角色"想办派对"，它就会自己传播消息、准备、等朋友上门——这些行为没有被预先写死。</p>
+      <figure class="photo">
+        <img src="images/stanford.png" alt="斯坦福 Generative Agents 论文小镇示意图">
+        <figcaption>图 · 论文原图：小镇地图与角色对话气泡（Source: Park et al., 2023）</figcaption>
+      </figure>
+      <div class="takeaway">💡 <b>我学到：</b>这就是"涌现"——简单规则 + 记忆 + 目标，能产生没编写过的行为。我的自创美食系统借用了这个思想：食材 + 规则 → 生成没预设过的菜名和评价。</div>
+    </div>
+  </details>
+
+  <details class="case">
+    <summary><div class="ic">⚔️</div><div><h4>《逆水寒》手游 AI 竞技场</h4><div class="sub">大模型 NPC 的工业落地</div></div><span class="pull">拉开</span></summary>
+    <div class="case-body">
+      <p>用文心人设大模型让不同性别、职业、年龄、性格的 NPC 实时生成符合设定的回答，还能主动推动剧情。关键启示是"人设专用模型 + 场景微调 + 算力保障"三者缺一不可。</p>
+      <figure class="photo">
+        <img src="images/nishuihan.png" alt="逆水寒手游 AI NPC 竞技场画面">
+        <figcaption>图 · AI 竞技场里两个 NPC 就辩题展开对话（Source: 逆水寒手游）</figcaption>
+      </figure>
+      <div class="takeaway">💡 <b>我学到：</b>工业级 AI 游戏不是换个模型就成的，要围绕场景做设计。放到我的小游戏里，就是"AI 助手农场小智"必须说农场相关的话，不能乱聊。</div>
+    </div>
+  </details>
+</section>
+
+<!-- ========== 第四部分 ========== -->
+<section class="section" id="part4">
+  <h2 class="section-title"><span class="no">4</span>我的理解与思考</h2>
+  <p class="section-sub">研究之后，我对"AI 游戏"形成了四条自己的判断，也写下了我认为需要警惕的地方。</p>
+
+  <div class="card">
+    <span class="tape"></span>
+    <div class="insight"><div class="bulb">💡</div><div>
+      <h4>理解一：AI 让游戏从"固定剧本"变成"动态关系"</h4>
+      <p>传统游戏是开发者写好所有可能性，玩家在里面选择；AI 游戏是给角色目标和记忆，让玩家和它共同生成还没被写好的故事。借用资料里的一句话：未来不是"体验一个故事"，而是"和 AI 一起创造故事"。</p>
+    </div></div>
+    <div class="insight"><div class="bulb">💡</div><div>
+      <h4>理解二：好的游戏 AI 是"隐形"的</h4>
+      <p>动态难度调节最妙的地方是玩家几乎感觉不到它——它悄悄把体验调到你刚好舒服的位置。这提醒我：AI 在游戏里不该炫技，而该服务于"好玩"。</p>
+    </div></div>
+    <div class="insight"><div class="bulb">💡</div><div>
+      <h4>理解三：规则与智能是配合，不是替代</h4>
+      <p>完全用 AI 会让游戏不可控（角色乱说话、难度乱跳）；完全用规则又呆板。混合模式才是现实解——这也正是我采用的技术路线。</p>
+    </div></div>
+    <div class="insight"><div class="bulb">💡</div><div>
+      <h4>理解四：AI 游戏也是"设计"出来的</h4>
+      <p>资料里一句话点醒我：AI 能帮你搭好感度计数器和日程表，但"个性得靠你来赋予"。技术只是工具，游戏是否好玩取决于设计者的巧思。</p>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <span class="tape r"></span>
+    <h3>我也想写下三点警惕 <span style="font-size:.78rem;color:var(--ink-3);font-weight:400">（点小人会有反应哦 👆）</span></h3>
+    <div class="grid3">
+      <!-- 警惕1：背着沉重算力包袱、冒汗的小人 -->
+      <div class="warn-card" style="background:var(--clay-bg);border:1px solid #ecd8c8;border-radius:4px;padding:16px" data-stick="shake">
+        <svg class="stick" viewBox="0 0 64 82" style="color:#9c6b4f" aria-hidden="true">
+          <circle class="hd" cx="32" cy="14" r="11"/>
+          <path class="ln" d="M32 25 V52"/>
+          <path class="ln" d="M32 30 L16 40 M32 30 L48 34"/>
+          <path class="ln" d="M32 52 L20 76 M32 52 L44 76"/>
+          <!-- 背上的大包袱 -->
+          <rect x="40" y="27" width="18" height="20" rx="2" fill="none" stroke="#9c6b4f" stroke-width="2.6"/>
+          <path d="M44 27 v20 M40 37 h18" stroke="#9c6b4f" stroke-width="1.6"/>
+          <!-- 汗滴 -->
+          <path class="accent drop" d="M20 10 q3 6 0 8 q-3-2 0-8"/>
+        </svg>
+        <div class="stick-tip">点我 · 累得发抖</div>
+        <h4 style="font-size:.98rem;color:#9c6b4f">⚠ 算力与流畅</h4>
+        <p style="font-size:.9rem;color:var(--ink-2)">高精度模型吃算力，可能拖慢帧率，就像小人背着沉甸甸的包袱。小游戏更要量力而行。</p>
+      </div>
+      <!-- 警惕2：挠头困惑、冒问号的小人 -->
+      <div class="warn-card" style="background:var(--mist-bg);border:1px solid #d8e4ee;border-radius:4px;padding:16px" data-stick="spin">
+        <svg class="stick" viewBox="0 0 64 82" style="color:#5b778d" aria-hidden="true">
+          <circle class="hd" cx="32" cy="16" r="11"/>
+          <path class="ln" d="M32 27 V52"/>
+          <path class="ln" d="M32 31 L16 26 M32 31 L45 12"/><!-- 一只手挠头 -->
+          <path class="ln" d="M32 52 L20 76 M32 52 L44 76"/>
+          <!-- 问号 -->
+          <text x="48" y="16" font-size="20" fill="#5b778d" font-family="serif">?</text>
+        </svg>
+        <div class="stick-tip">点我 · 困惑转圈</div>
+        <h4 style="font-size:.98rem;color:#5b778d">⚠ 黑盒难调试</h4>
+        <p style="font-size:.9rem;color:var(--ink-2)">AI 决策不透明，像一团解不开的问号，出问题不好复现。关键的金币、库存逻辑必须确定可控。</p>
+      </div>
+      <!-- 警惕3：双手护着爱心的小人 -->
+      <div class="warn-card" style="background:#f3eef4;border:1px solid #e6dae6;border-radius:4px;padding:16px" data-stick="hop">
+        <svg class="stick" viewBox="0 0 64 82" style="color:#7d6a79" aria-hidden="true">
+          <circle class="hd" cx="32" cy="14" r="11"/>
+          <path class="ln" d="M32 25 V52"/>
+          <path class="ln" d="M32 30 L20 40 M32 30 L44 40"/><!-- 双手护在胸前 -->
+          <path class="ln" d="M32 52 L20 76 M32 52 L44 76"/>
+          <!-- 爱心 -->
+          <path d="M32 34 c-6-8-14-2 0 8 c14-10 6-16 0-8z" fill="#c98fa6" opacity=".85"/>
+        </svg>
+        <div class="stick-tip">点我 · 心跳一下</div>
+        <h4 style="font-size:.98rem;color:#7d6a79">⚠ 情感与伦理</h4>
+        <p style="font-size:.9rem;color:var(--ink-2)">有实验显示玩家会对有记忆的 NPC 产生真实依恋，就像护着一份感情，设计时要守住边界。</p>
+      </div>
+    </div>
+
+    <!-- 彩蛋：两个小人打一架 -->
+    <div class="fight-box">
+      <div class="mini-title">🎮 彩蛋：让两个"AI 隐患"打一架，出出气</div>
+      <div class="fight-stage" id="fightStage">
+        <svg class="fighter a" viewBox="0 0 70 92" aria-hidden="true">
+          <circle class="hd" cx="26" cy="16" r="12"/>
+          <path class="ln" d="M26 28 V56"/>
+          <path class="arm ln" d="M26 33 L48 40"/>
+          <path class="ln" d="M26 33 L10 42"/>
+          <path class="ln" d="M26 56 L14 84 M26 56 L42 84"/>
+          <path d="M18 12 l-3-3 M34 12 l3-3" stroke="#9c6b4f" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <div class="bang">砰！</div>
+        <svg class="fighter b" viewBox="0 0 70 92" aria-hidden="true">
+          <circle class="hd" cx="44" cy="16" r="12"/>
+          <path class="ln" d="M44 28 V56"/>
+          <path class="arm ln" d="M44 33 L22 40"/>
+          <path class="ln" d="M44 33 L60 42"/>
+          <path class="ln" d="M44 56 L30 84 M44 56 L58 84"/>
+          <path d="M36 12 l-3-3 M52 12 l3-3" stroke="#5b778d" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <button class="fight-btn" id="fightBtn">⚔️ 打一架！</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 第五部分 ========== -->
+<section class="section" id="part5">
+  <h2 class="section-title"><span class="no">5</span>从研究到实践：我的 AI 农场游戏蓝图</h2>
+  <p class="section-sub">把上面的理解，变成下面这个能真正玩起来的游戏。</p>
+
+  <div class="card">
+    <span class="tape"></span>
+    <h3>我要做一个什么样的农场</h3>
+    <p>一个在浏览器里就能玩的<strong>模拟经营农场</strong>，四大系统互相咬合，形成"生产 → 加工 → 售卖 → 升级"的完整循环。<span style="color:var(--ink-3);font-size:.9rem">（点下面的步骤，一步一步看 👇）</span></p>
+    <div class="stepper" id="stepper">
+      <div class="step-nav">
+        <button class="step-tab active" data-step="0"><span class="sn">1</span><span class="st"><span class="emo">🌱</span>种植蔬菜</span></button>
+        <button class="step-tab" data-step="1"><span class="sn">2</span><span class="st"><span class="emo">🐄</span>畜养牛羊</span></button>
+        <button class="step-tab" data-step="2"><span class="sn">3</span><span class="st"><span class="emo">🍳</span>烹饪美食</span></button>
+        <button class="step-tab" data-step="3"><span class="sn">4</span><span class="st"><span class="emo">🏪</span>官方商店</span></button>
+      </div>
+
+      <div class="step-panel active" data-panel="0">
+        <div class="sp-head"><span class="sp-ic">🌱</span><div><h4>系统一 · 种植蔬菜</h4><div class="sp-tag">生产环节 · 从一粒种子开始</div></div></div>
+        <ul>
+          <li>9 块田、5 种作物（胡萝卜 / 番茄 / 玉米 / 南瓜 / 草莓），各自的种子价、成熟天数、售价都不同。</li>
+          <li>播种 → 点"结束今天"推进时间 → 成熟发光 → 收割入库。</li>
+          <li>土地能用金币升级：<strong>普通土 → 黑土地 → 红土地 → 紫土地</strong>，产量 ×1 到 ×4、成熟最多快 50%。</li>
+        </ul>
+        <div class="sp-ai"><b>用到的 AI / 设计思想：</b>生长与结算用<strong>确定性规则</strong>保证稳定（对应研究里的"混合模式规则层"）；土地分级则借鉴了<strong>数值化设计</strong>，让"升级"看得见、有奔头。</div>
+      </div>
+
+      <div class="step-panel" data-panel="1">
+        <div class="sp-head"><span class="sp-ic">🐄</span><div><h4>系统二 · 畜养牛羊</h4><div class="sp-tag">养殖环节 · 每天照顾有回报</div></div></div>
+        <ul>
+          <li>花钱买奶牛、绵羊，每天喂一次饲料：牛产牛奶、喂满 5 天还产牛肉；羊每喂 2 天产羊毛。</li>
+          <li>养 3 种宠物（猫 / 狗 / 兔）带来持续加成：自动喂食、每天加金币、概率多产。</li>
+          <li>畜产品既能卖钱，也是高级菜谱的原料。</li>
+        </ul>
+        <div class="sp-ai"><b>用到的 AI / 设计思想：</b>动物"今天喂没喂 → 明天有没有产出"就是一个简化的<strong>状态机</strong>，对应研究里的<strong>智能 NPC 行为</strong>——用规则模拟出"照顾有回应"的感觉。</div>
+      </div>
+
+      <div class="step-panel" data-panel="2">
+        <div class="sp-head"><span class="sp-ic">🍳</span><div><h4>系统三 · 烹饪美食</h4><div class="sp-tag">加工环节 · 最像 AI 的一部分</div></div></div>
+        <ul>
+          <li>选 2~3 种食材下锅，符合 6 个已知食谱就复刻出名菜。</li>
+          <li>搭配不在食谱里？<strong>AI 主厨</strong>会按食材数量、稀有度打分，现场生成一个没预设过的菜名、星级和点评。</li>
+          <li>做好的菜比单卖原料更值钱，也更能体现"创造"的乐趣。</li>
+        </ul>
+        <div class="sp-ai"><b>用到的 AI / 设计思想：</b>这是研究里<strong>生成式内容 + 涌现</strong>的直接落地——食材 + 规则 → 生成没写进代码的结果，和"斯坦福小镇"里角色自发产生行为的思路一脉相承。</div>
+      </div>
+
+      <div class="step-panel" data-panel="3">
+        <div class="sp-head"><span class="sp-ic">🏪</span><div><h4>系统四 · 官方商店</h4><div class="sp-tag">流通环节 · 让整个循环转起来</div></div></div>
+        <ul>
+          <li>把作物、畜产品、做好的菜卖给商店换金币，也可以一键全卖。</li>
+          <li>金币能买种子、饲料、牲畜、宠物、装饰，还能升级土地。</li>
+          <li>装饰提升农场等级；AI 助手"小智"会看你的状态给建议（缺钱就提醒卖货、有地熟了就提醒收割）。</li>
+        </ul>
+        <div class="sp-ai"><b>用到的 AI / 设计思想：</b>"小智"根据玩家状态动态提示，对应研究里的<strong>玩家建模 + 动态难度</strong>；买卖、结算仍是确定性规则——又一次<strong>混合模式</strong>的实践。</div>
+      </div>
+
+      <div class="step-foot">
+        <span class="step-count" id="stepCount">第 1 / 4 步</span>
+        <div class="step-btns">
+          <button id="stepPrev" disabled>← 上一步</button>
+          <button id="stepNext">下一步 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="tape r"></span>
+    <h3>研究是怎么落到设计里的</h3>
+    <table>
+      <tr><th>游戏里的功能</th><th>用到的 AI 思想</th><th>对应上面的研究</th></tr>
+      <tr><td>农场助手"小智"给建议</td><td>根据玩家状态（缺钱/缺货/作物成熟）动态提示</td><td>玩家建模 · 动态难度</td></tr>
+      <tr><td>自创美食的菜名与点评</td><td>食材组合 → 规则打分 → 生成没预设过的菜</td><td>生成式内容 · 涌现</td></tr>
+      <tr><td>牛羊的心情与产出</td><td>喂养状态影响产出，像简化的"性格/情绪"</td><td>智能 NPC 行为</td></tr>
+      <tr><td>作物生长与商店结算</td><td>确定性规则，保证稳定可控</td><td>混合模式中的"规则层"</td></tr>
+      <tr><td>随机天气与事件</td><td>按概率触发，增加不确定性</td><td>程序化生成思想</td></tr>
+    </table>
+    <p style="margin-bottom:0"><strong>说明：</strong>因为这是纯前端网页游戏，没有接入大模型 API，所以"智能"部分是用<strong>规则 + 简单生成算法</strong>模拟的。我把每种效果背后的真实 AI 原理都在研究部分讲清楚了——这正是"研究学习"和"动手实践"的结合点。</p>
+  </div>
+
+  <div class="cta">
+    <h3>研究部分看完了，去试试成果吧 🎮</h3>
+    <p>下面的游戏会保存你的进度，关掉网页再打开也能接着玩。</p>
+    <a href="game.html">进入 AI 农场游戏 →</a>
+  </div>
+</section>
+
+<!-- ========== 参考 ========== -->
+<section class="section">
+  <h2 class="section-title"><span class="no">📚</span>参考资料</h2>
+  <div class="card">
+    <span class="tape"></span>
+    <ol class="refs">
+      <li>网易伏羲《游戏 AI：重塑互动体验的智能引擎》——技术架构、应用与挑战</li>
+      <li>澎湃新闻《ChatGPT 或将让游戏角色拥有真正的"灵魂"》——斯坦福生成式代理人实验</li>
+      <li>浙江大学人工智能建模平台《AI 引领游戏创新》——PCG、动态难度、个性化</li>
+      <li>iT 邦帮忙《生成式 AI 在游戏的应用》——内容生成、平衡调整、NPC 模拟</li>
+      <li>百度智能云《游戏人工智能实战教程》——行为树 / GOAP / 效用系统、大模型落地</li>
+      <li>Summer Engine《如何用 AI 制作类似 Stardew Valley 的游戏》——农场游戏核心循环设计</li>
+      <li>CSDN《NPC 不再是工具人了》——AI NPC 与玩家情感、涌现式叙事</li>
+    </ol>
+    <p style="font-size:.82rem;color:var(--ink-3);margin-top:12px">说明：以上资料用于课程研究学习，文中观点经过我自己的整理与理解，并非逐字引用。</p>
+  </div>
+</section>
+
+<footer>
+  <p>人工智能课程 · 期末大作业 · AI 游戏的研究学习与实践</p>
+  <p style="margin-top:6px">研究与网页由本人完成，Agent 辅助资料整理与排版 · <a href="../">← 返回个人网站首页</a></p>
+</footer>
+
+</div>
+
+<script>
+/* ===== 交互小设计 ===== */
+// 1) 六个应用层次：收起 / 展开技术标签
+(function(){
+  var btn=document.getElementById('toggleLayers');
+  var card=document.getElementById('layersCard');
+  if(!btn||!card) return;
+  btn.addEventListener('click',function(){
+    var collapsed=card.classList.toggle('collapsed');
+    btn.textContent=collapsed?'＋ 展开技术标签':'− 收起技术标签';
+  });
+})();
+
+// 2) 案例 details：展开时提示条动态计数（拉开观看的反馈）
+(function(){
+  var details=document.querySelectorAll('details.case');
+  var hint=document.querySelector('.hintbar');
+  if(!hint||!details.length) return;
+  var base=hint.innerHTML;
+  function update(){
+    var open=document.querySelectorAll('details.case[open]').length;
+    hint.innerHTML=base+'　<span style="color:#888">（已拉开 '+open+' / '+details.length+' 个）</span>';
+  }
+  details.forEach(function(d){d.addEventListener('toggle',update);});
+  update();
+})();
+
+// 3) 火柴小人：点一下按各自主题动起来
+(function(){
+  document.querySelectorAll('.warn-card[data-stick]').forEach(function(card){
+    var stick=card.querySelector('.stick');
+    var kind=card.getAttribute('data-stick');
+    card.addEventListener('click',function(){
+      var cls='go-'+kind;
+      stick.classList.remove('go-shake','go-spin','go-hop');
+      void stick.offsetWidth;              // 强制重排，保证连点也能重播
+      stick.classList.add(cls);
+      setTimeout(function(){stick.classList.remove(cls);},900);
+    });
+  });
+})();
+
+// 4) 打架彩蛋：点按钮两个小人对打 3 秒
+(function(){
+  var stage=document.getElementById('fightStage');
+  var btn=document.getElementById('fightBtn');
+  if(!stage||!btn) return;
+  var timer=null;
+  btn.addEventListener('click',function(){
+    if(timer){ clearTimeout(timer); timer=null; }
+    stage.classList.add('fighting');
+    btn.textContent='⚔️ 打得好！再打';
+    timer=setTimeout(function(){
+      stage.classList.remove('fighting');
+      btn.textContent='⚔️ 打一架！';
+      timer=null;
+    },3000);
+  });
+})();
+
+// 5) 滚动渐入：卡片与章节进入视野时轻轻浮现
+(function(){
+  if(!('IntersectionObserver' in window)) return;
+  var els=document.querySelectorAll('.card, .section-title, details.case, .cta');
+  els.forEach(function(el){el.classList.add('reveal');});
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  },{threshold:0.08});
+  els.forEach(function(el){io.observe(el);});
+})();
+
+// 6) 分步导览：一步一步看四大系统
+(function(){
+  var wrap=document.getElementById('stepper');
+  if(!wrap) return;
+  var tabs=wrap.querySelectorAll('.step-tab');
+  var panels=wrap.querySelectorAll('.step-panel');
+  var prev=document.getElementById('stepPrev');
+  var next=document.getElementById('stepNext');
+  var count=document.getElementById('stepCount');
+  var cur=0;
+  function show(i){
+    cur=Math.max(0,Math.min(panels.length-1,i));
+    tabs.forEach(function(t,k){t.classList.toggle('active',k===cur);});
+    panels.forEach(function(p,k){p.classList.toggle('active',k===cur);});
+    prev.disabled=cur===0;
+    next.disabled=cur===panels.length-1;
+    next.textContent=cur===panels.length-1?'看完了 ✓':'下一步 →';
+    count.textContent='第 '+(cur+1)+' / '+panels.length+' 步';
+  }
+  tabs.forEach(function(t,k){t.addEventListener('click',function(){show(k);});});
+  prev.addEventListener('click',function(){show(cur-1);});
+  next.addEventListener('click',function(){show(cur+1);});
+  show(0);
+})();
+</script>
+</body>
+</html>

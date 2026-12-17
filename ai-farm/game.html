@@ -380,7 +380,66 @@
   .fold-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
   .fold-head .hint{margin:0;flex:1;min-width:180px}
   .fold-foot{margin-top:12px;text-align:right}
-  .shop-item.picked{border-color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green);background:var(--green-bg)}
+  /* 种子袋一览（只展示库存，不在这里选种子） */
+  .shop-item.have{border-color:#f0d49a;background:linear-gradient(180deg,#fffdf7,#fff8e7)}
+  .shop-item.empty{opacity:.78}
+  .seed-have{
+    font-size:.8rem;font-weight:700;color:var(--green-deep);background:var(--green-bg);
+    border-radius:999px;padding:5px 0;letter-spacing:.02em;
+  }
+
+  /* ===== 点空地块弹出的「种子袋」选择弹层 ===== */
+  .seed-pop{
+    position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;padding:16px;
+    visibility:hidden;opacity:0;transition:opacity .2s ease,visibility .2s ease;
+  }
+  .seed-pop.show{visibility:visible;opacity:1}
+  body.pop-open{overflow:hidden}
+  .seed-pop-mask{position:absolute;inset:0;background:rgba(67,55,42,.46)}
+  .seed-pop-card{
+    position:relative;width:min(440px,100%);max-height:84vh;overflow:auto;
+    background:var(--card);border:1px solid #f0d49a;border-radius:20px;padding:20px 20px 16px;
+    box-shadow:0 24px 50px -18px rgba(67,55,42,.55);
+    transform:translateY(14px) scale(.98);transition:transform .22s ease;
+  }
+  .seed-pop.show .seed-pop-card{transform:none}
+  .seed-pop-x{
+    position:absolute;top:11px;right:12px;width:30px;height:30px;border:none;border-radius:50%;
+    background:#f6efe0;color:var(--ink-2);font-size:.85rem;cursor:pointer;font-family:inherit;
+  }
+  .seed-pop-x:hover{background:#efe3c8}
+  .sp-head{display:flex;align-items:center;gap:12px;padding-right:36px;margin-bottom:14px}
+  .sp-head .sp-ic{
+    width:44px;height:44px;flex:none;border-radius:14px;background:var(--green-bg);
+    display:flex;align-items:center;justify-content:center;font-size:1.5rem;
+  }
+  .sp-head b{display:block;font-size:1.05rem;line-height:1.4}
+  .sp-head small{display:block;color:var(--ink-3);font-size:.8rem;margin-top:2px}
+  .sp-list{display:flex;flex-direction:column;gap:8px}
+  .sp-item{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;
+    background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;
+    transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease,background .15s ease;
+  }
+  .sp-item:hover{border-color:var(--green);background:var(--green-bg);transform:translateY(-1px);box-shadow:0 8px 16px -10px rgba(232,163,23,.5)}
+  .sp-item:active{transform:translateY(0)}
+  .sp-item .ic{font-size:1.9rem;flex:none}
+  .sp-item .nm{flex:1;min-width:0}
+  .sp-item .nm b{display:block;font-size:.98rem;color:var(--ink)}
+  .sp-item .nm small{display:block;color:var(--ink-3);font-size:.78rem;line-height:1.6}
+  .sp-item .go{
+    flex:none;font-size:.78rem;font-weight:800;color:var(--green-deep);background:var(--green-bg);
+    border:1px solid #f0d49a;border-radius:999px;padding:4px 12px;white-space:nowrap;
+  }
+  .sp-empty{text-align:center;padding:14px 8px 10px;color:var(--ink-2);font-size:.92rem;line-height:1.9}
+  .sp-empty .big{display:block;font-size:2.4rem;margin-bottom:4px}
+  .sp-foot{display:flex;justify-content:space-between;gap:8px;margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+  @media(max-width:560px){
+    .seed-pop{align-items:flex-end;padding:0}
+    .seed-pop-card{width:100%;border-radius:20px 20px 0 0;padding:18px 16px 20px;transform:translateY(34px)}
+    .sp-item{padding:12px 14px}
+    .sp-foot{padding-bottom:2px}
+  }
   @media(max-width:560px){
     .farm-head{align-items:stretch}
     .farm-head .nextday{width:100%;padding:12px 18px;font-size:1rem}
@@ -514,26 +573,26 @@
         <h2>🌱 我的农田 <span class="sub-note">点击地块播种 / 收割</span></h2>
         <button class="btn primary nextday" id="nextDayBtn">☀️ 结束今天 · 进入下一天</button>
       </div>
-      <p class="hint">点空地块播种，成熟后再点地块收割；点右上角「结束今天」推进一天：作物长 1 天、牛羊结算一次。成熟的田会发光哦 ✨</p>
+      <p class="hint">点空地块会弹出种子袋，选一种种子就种下；成熟后再点地块收割。点右上角「结束今天」推进一天：作物长 1 天、牛羊结算一次。成熟的田会发光哦 ✨</p>
       <div class="stat-row">
         <div class="mini-stat">🌱 种子库存 <b id="farm-seedcount">0</b></div>
         <div class="mini-stat">🥕 收获作物 <b id="farm-cropcount">0</b></div>
         <button type="button" class="chip-btn" data-goto="shop">🛒 去买种子 / 饲料 →</button>
       </div>
       <div class="farm-grid" id="farmGrid"></div>
-      <p class="seed-current">当前选的种子：<b id="seedCurrent">🥕 胡萝卜</b><span class="tip">　想换种子或补货？在下面「播种选种子」里挑，或直接去商店买。</span></p>
+      <p class="seed-current" id="seedSummary">种子袋：…</p>
     </div>
 
     <!-- ===== 我的农田下面的功能：都能收起 / 展开 ===== -->
-    <details class="fold seed" id="foldSeed" open>
+    <details class="fold seed" id="foldSeed">
       <summary>
-        <span class="f-ic">🌱</span>
-        <span class="f-main"><b>播种选种子</b><small id="foldSeedSub">选好种子后，点上面空地就能播种</small></span>
+        <span class="f-ic">🎒</span>
+        <span class="f-main"><b>种子袋一览</b><small id="foldSeedSub">看看每种种子还剩多少</small></span>
         <span class="f-toggle" aria-hidden="true"></span>
       </summary>
       <div class="fold-body">
         <div class="fold-head">
-          <p class="hint">选一种种子，再点上面的空地播种。种子用完了就去商店补货。</p>
+          <p class="hint">这里只是种子袋的「库存介绍」：每种种子还有几包、几天成熟、能卖多少钱。要播种不用在这里选——直接点上面的空地块，会弹出种子袋让你挑一种种下。</p>
           <button type="button" class="btn amber sm" data-goto="shop">🛒 去商店买种子 →</button>
         </div>
         <div class="shop-grid" id="seedPicker"></div>
@@ -692,6 +751,26 @@
   </div>
 
   <div class="back-link">← <a href="index.html">返回研究剖析页</a> · <a href="../index.html">个人网站首页</a></div>
+</div>
+
+<!-- 点空地块时弹出的种子袋（选一种就种下） -->
+<div class="seed-pop" id="seedPop" aria-hidden="true">
+  <div class="seed-pop-mask" data-seedclose></div>
+  <div class="seed-pop-card" role="dialog" aria-modal="true" aria-labelledby="seedPopTitle">
+    <button type="button" class="seed-pop-x" data-seedclose aria-label="关闭种子袋">✕</button>
+    <div class="sp-head">
+      <span class="sp-ic">🌱</span>
+      <div>
+        <b id="seedPopTitle">选一种种子播种</b>
+        <small id="seedPopSub">第 1 块地</small>
+      </div>
+    </div>
+    <div class="sp-list" id="seedPopList"></div>
+    <div class="sp-foot">
+      <button type="button" class="btn amber sm" data-goto="shop" data-seedclose>🛒 去商店买种子</button>
+      <button type="button" class="btn ghost sm" data-seedclose>先不种</button>
+    </div>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -903,8 +982,8 @@ function renderFarm(){
     el.style.background=`linear-gradient(160deg,${soil.c1},${soil.c2})`;
     const soilTag=`<span class="soil-tag">${soil.emoji} ${soil.name}</span>`;
     if(!p){
-      el.innerHTML=soilTag+`<div class="emoji">🌾</div><div class="label">空地 ${i+1}</div><div class="label add">＋ 点我播种</div>`;
-      el.onclick=()=>plantAt(i);
+      el.innerHTML=soilTag+`<div class="emoji">🌾</div><div class="label">空地 ${i+1}</div><div class="label add">＋ 点我选种子</div>`;
+      el.onclick=()=>openSeedPop(i);
     }else{
       const c=CROPS[p.crop];
       const elapsed=S.day-p.plantedDay;
@@ -928,27 +1007,31 @@ function renderFarm(){
 
   const picker=document.getElementById('seedPicker');
   picker.innerHTML=CRY.map(k=>{
-    const c=CROPS[k], have=S.seeds[k]||0, on=selectedSeed===k;
-    return `<div class="shop-item${on&&have>0?' picked':''}">
+    const c=CROPS[k], have=S.seeds[k]||0;
+    return `<div class="shop-item ${have>0?'have':'empty'}">
       <div class="ic">${c.emoji}</div><b>${c.name}种子</b>
-      <div class="desc">库存 ${have} · ${c.growDays}天成熟</div>
+      <div class="desc">库存 ×${have} · ${c.growDays}天成熟 · 卖 ${c.sell} 金币<br>种子价 ${c.seedCost} 金币 / 包</div>
       ${have>0
-        ? `<button class="btn ${on?'primary':'ghost'} sm" data-seed="${k}">${on?'✓ 已选择':'选择播种'}</button>`
+        ? `<div class="seed-have">✓ 有货 · 点空地就能种</div>`
         : `<button class="btn amber sm" data-goto="shop">🛒 去商店买 →</button>`}
     </div>`;
   }).join('');
-  picker.querySelectorAll('[data-seed]').forEach(b=>b.onclick=()=>{
-    selectedSeed=b.dataset.seed;
-    renderFarm();
-    toast(`已选择 ${CROPS[selectedSeed].name}种子，点空地播种 🌱`);
-  });
-  // 当前种子提示 + 抽屉摘要
-  const curSeed=document.getElementById('seedCurrent');
-  if(curSeed) curSeed.textContent=`${CROPS[selectedSeed].emoji} ${CROPS[selectedSeed].name}种子（库存 ${S.seeds[selectedSeed]||0}）`;
+
+  // 种子袋摘要（顶部提示条 + 折叠抽屉副标题）
+  const owned=CRY.filter(k=>(S.seeds[k]||0)>0);
+  const totalSeeds=CRY.reduce((a,k)=>a+(S.seeds[k]||0),0);
+  const inv=owned.length ? owned.map(k=>`${CROPS[k].emoji} ${CROPS[k].name} ×${S.seeds[k]}`).join('　') : '';
+  const curSeed=document.getElementById('seedSummary');
+  if(curSeed){
+    curSeed.innerHTML=owned.length
+      ? `🎒 种子袋：<b>${inv}</b><span class="tip">　点任意空地块，就会弹出种子袋让你挑一种种下。</span>`
+      : `🎒 种子袋空空的～ <span class="tip">点上面「去买种子 / 饲料」直接去商店，或者点任意空地块在弹窗里买，买回来就能种。</span>`;
+  }
   const seedSub=document.getElementById('foldSeedSub');
   if(seedSub){
-    const totalSeeds=CRY.reduce((a,k)=>a+(S.seeds[k]||0),0);
-    seedSub.textContent=`当前选：${CROPS[selectedSeed].name} · 共有 ${totalSeeds} 包种子`;
+    seedSub.textContent=owned.length
+      ? `共 ${totalSeeds} 包：${owned.map(k=>CROPS[k].name+'×'+S.seeds[k]).join(' · ')}`
+      : `共 0 包 · 去商店买点种子吧`;
   }
 }
 /* ---- 土地升级 ---- */
@@ -999,17 +1082,61 @@ function upgradeSoil(i){
   toast(`🎉 第 ${i+1} 块地升级为${SOILS[next].name}！产量×${SOILS[next].yield}`);
   renderAll();
 }
-let selectedSeed='carrot';
-
-function plantAt(i){
+/* ---- 点空地块：弹出种子袋，选一种种子就种下 ---- */
+let seedPopPlot=-1;
+function openSeedPop(i){
   if(S.plots[i]){ toast('这块地已经有作物啦'); return; }
-  if(!(S.seeds[selectedSeed]>0)){ toast('这种种子用完了，去商店买吧 🛒'); return; }
-  S.seeds[selectedSeed]--;
-  S.plots[i]={crop:selectedSeed, plantedDay:S.day};
-  addLog(`在第 ${i+1} 块地种下${CROPS[selectedSeed].name}`);
-  toast(`播种成功！${CROPS[selectedSeed].emoji}`);
+  const pop=document.getElementById('seedPop');
+  if(!pop) return;
+  seedPopPlot=i;
+  const soil=SOILS[S.soils[i]];
+  document.getElementById('seedPopTitle').textContent=`第 ${i+1} 块地 · 选一种种子种下`;
+  document.getElementById('seedPopSub').textContent=`${soil.emoji} ${soil.name}：产量×${soil.yield} · 成熟提速${Math.round((1-soil.timeMul)*100)}%`;
+  const owned=CRY.filter(k=>(S.seeds[k]||0)>0);
+  const list=document.getElementById('seedPopList');
+  if(owned.length){
+    list.innerHTML=owned.map(k=>{
+      const c=CROPS[k], gd=growDays(i,k);
+      const fast=c.growDays!==gd ? `（${c.growDays}天 → 这块地 ${gd} 天）` : `${gd} 天`;
+      return `<button type="button" class="sp-item" data-plant="${k}">
+        <span class="ic">${c.emoji}</span>
+        <span class="nm"><b>${c.name}</b><small>库存 ×${S.seeds[k]} · ${fast}成熟 · 卖 ${c.sell} 金币</small></span>
+        <span class="go">种下 →</span>
+      </button>`;
+    }).join('');
+  }else{
+    list.innerHTML=`<div class="sp-empty"><span class="big">🌾</span>种子袋空空的～<br>先去商店买点种子，回来再点这块地种下吧！</div>`;
+  }
+  pop.classList.add('show');
+  pop.setAttribute('aria-hidden','false');
+  document.body.classList.add('pop-open');
+}
+function closeSeedPop(){
+  const pop=document.getElementById('seedPop');
+  if(!pop) return;
+  pop.classList.remove('show');
+  pop.setAttribute('aria-hidden','true');
+  document.body.classList.remove('pop-open');
+  seedPopPlot=-1;
+}
+function plantSeedAt(i,k){
+  if(S.plots[i]){ closeSeedPop(); return; }
+  if(!(S.seeds[k]>0)){ toast('这种种子用完了，去商店买吧 🛒'); closeSeedPop(); return; }
+  S.seeds[k]--;
+  S.plots[i]={crop:k, plantedDay:S.day};
+  addLog(`在第 ${i+1} 块地种下${CROPS[k].name}`);
+  toast(`${CROPS[k].emoji} 在第 ${i+1} 块地种下了${CROPS[k].name}！`);
+  closeSeedPop();
   renderAll();
 }
+document.getElementById('seedPop').addEventListener('click',e=>{
+  if(e.target.closest('[data-seedclose]')){ closeSeedPop(); return; }
+  const b=e.target.closest('[data-plant]');
+  if(b && seedPopPlot>=0){ plantSeedAt(seedPopPlot,b.dataset.plant); }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && document.getElementById('seedPop').classList.contains('show')) closeSeedPop();
+});
 function harvestAt(i){
   const p=S.plots[i]; if(!p) return;
   const c=CROPS[p.crop];
@@ -1324,6 +1451,8 @@ function buyItem(type,key){
   if(type==='deco'){
     toast(`🏡 买到了${label}！农场等级升到 ${levelOf()} 级 ⬆️`);
     addLog(`装饰加成生效，农场等级提升到 ${levelOf()} 级`);
+  }else if(type==='seed'){
+    toast(`🛒 买到了${label}！去农田点一块空地，就能从种子袋里选它种下 ${CROPS[key].emoji}`);
   }else{
     toast(`🛒 买到了${label}！`);
   }

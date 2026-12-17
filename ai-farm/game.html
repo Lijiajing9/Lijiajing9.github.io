@@ -560,6 +560,12 @@
     background:linear-gradient(120deg,var(--green),#e07a2f);border-radius:999px;padding:1px 7px;
     box-shadow:0 3px 6px -3px rgba(178,106,0,.6);
   }
+  /* 同一件装饰 / 同一只宠物可以重复买，左上角标 ×N */
+  .g-slot .g-n{
+    position:absolute;top:-8px;left:-4px;font-size:.68rem;font-weight:800;color:#8a5400;
+    background:linear-gradient(180deg,#fff1c2,#ffd978);border:1.5px solid #f0c25e;border-radius:999px;
+    padding:0 7px;line-height:1.45;box-shadow:0 3px 6px -3px rgba(178,106,0,.55);
+  }
   .g-slot.pet.owned .g-emoji{animation:petBob 2.8s ease-in-out infinite}
   .g-row.pet-row .g-slot:nth-child(2).owned .g-emoji{animation-delay:-.9s}
   .g-row.pet-row .g-slot:nth-child(3).owned .g-emoji{animation-delay:-1.7s}
@@ -659,7 +665,7 @@
         <h2>🏡 我的小花园 <span class="garden-lv">农场等级 <b id="g-level">1</b></span></h2>
         <button type="button" class="btn amber sm" data-goto="shop">🛒 去商店添置装饰 / 宠物 →</button>
       </div>
-      <p class="hint">在商店买的装饰和宠物都会被「安置」到这片小花园里。农场等级就靠装饰升级（木栅栏 +1 / 风车 +2 / 池塘 +3 / 谷仓 +5）；点一点花园里的它们，看看各自的本领。</p>
+      <p class="hint">在商店买的装饰和宠物都会被「安置」到这片小花园里，同款可以重复买，买几件就叠几件、角标显示 ×2、×3……农场等级就靠装饰升级（木栅栏 +1 / 风车 +2 / 池塘 +3 / 谷仓 +5，每多一件再加一次）；点一点花园里的它们，看看各自的本领。</p>
       <div class="garden" id="garden" aria-label="我的小花园"></div>
       <p class="garden-tip" id="gardenTip" aria-live="polite">🌱 小花园正在等第一批居民……</p>
     </div>
@@ -810,7 +816,7 @@
 
     <div class="card">
       <h2>🐶 宠物 & 装饰</h2>
-      <p class="hint"><strong>农场等级怎么升？</strong>初始 1 级，每买一件装饰就按它的等级加成往上加：🪵木栅栏 +1、🏚️风车 +2、💧池塘 +3、🏡谷仓 +5（可叠加）。宠物则提供自动加成，不影响等级。买到的装饰和宠物都会出现在「我的农场主 · 小花园」里。</p>
+      <p class="hint"><strong>农场等级怎么升？</strong>初始 1 级，每买一件装饰就按它的等级加成往上加：🪵木栅栏 +1、🏚️风车 +2、💧池塘 +3、🏡谷仓 +5（可重复购买、每件都叠加等级）。宠物也可以重复领养，同款显示 ×N，但本领按种类生效一次。买到的装饰和宠物都会出现在「我的农场主 · 小花园」里。</p>
       <div class="shop-grid" id="buyExtras"></div>
       <div id="ownedExtras" style="margin-top:16px"></div>
     </div>
@@ -1065,24 +1071,27 @@ function renderProfile(){
   document.getElementById('p-level').textContent=levelOf();
 }
 /* ---- 我的小花园：把买到的装饰和宠物安置在这里，等级也来自装饰 ---- */
+function countOf(arr,key){ return (arr||[]).filter(x=>x===key).length; }
 function renderGarden(){
   const box=document.getElementById('garden');
   if(!box) return;
   const decos=Object.keys(DECOS).map(k=>{
-    const d=DECOS[k], own=S.decorations.includes(k);
+    const d=DECOS[k], n=countOf(S.decorations,k), own=n>0;
     return `<button type="button" class="g-slot deco${own?' owned':''}" ${own?`data-gitem="deco|${k}"`:'data-goto="shop"'} title="${own?d.desc:`${d.name} · 商店 ${d.cost} 金币`}">
+      ${own&&n>1?`<span class="g-n">×${n}</span>`:''}
       ${own?`<span class="g-lv">+${d.lv}</span>`:''}
       <span class="g-emoji" aria-hidden="true">${d.emoji}</span>
       <span class="g-name">${d.name}</span>
-      <span class="g-sub">${own?`等级 +${d.lv}`:`未安置 · 💰${d.cost}`}</span>
+      <span class="g-sub">${own?(n>1?`等级共 +${d.lv*n}`:`等级 +${d.lv}`):`未安置 · 💰${d.cost}`}</span>
     </button>`;
   }).join('');
   const pets=Object.keys(PETS).map(k=>{
-    const p=PETS[k], own=S.pets.includes(k);
+    const p=PETS[k], n=countOf(S.pets,k), own=n>0;
     return `<button type="button" class="g-slot pet${own?' owned':''}" ${own?`data-gitem="pet|${k}"`:'data-goto="shop"'} title="${own?p.desc:`${p.name} · 商店 ${p.cost} 金币`}">
+      ${own&&n>1?`<span class="g-n">×${n}</span>`:''}
       <span class="g-emoji" aria-hidden="true">${own?p.emoji:'🐾'}</span>
       <span class="g-name">${p.name}</span>
-      <span class="g-sub">${own?'已领养 🐾':`未领养 · 💰${p.cost}`}</span>
+      <span class="g-sub">${own?(n>1?`已领养 ×${n}`:'已领养 🐾'):`未领养 · 💰${p.cost}`}</span>
     </button>`;
   }).join('');
   box.innerHTML=`
@@ -1113,8 +1122,9 @@ document.getElementById('garden').addEventListener('click',e=>{
   const tip=document.getElementById('gardenTip');
   if(tip){
     const d=kind==='deco'?DECOS[key]:PETS[key];
-    tip.innerHTML=`<b>${kind==='deco'?'装饰':'宠物'}</b> ${d.emoji} ${d.name}：${d.desc}`
-      +(kind==='deco'?`（农场等级 +${d.lv}）`:'');
+    const n=kind==='deco'?countOf(S.decorations,key):countOf(S.pets,key);
+    tip.innerHTML=`<b>${kind==='deco'?'装饰':'宠物'}</b> ${d.emoji} ${d.name}${n>1?` ×${n}`:''}：${d.desc}`
+      +(kind==='deco'?`（${n>1?`共 ${n} 件，` : ''}等级 +${d.lv*n}）`:'');
   }
   b.classList.remove('jump'); void b.offsetWidth; b.classList.add('jump');
   setTimeout(()=>b.classList.remove('jump'),600);
@@ -1398,9 +1408,11 @@ function renderAnimals(){
   }).join('');
 
   const pets=document.getElementById('petList');
-  pets.innerHTML = S.pets.length ? S.pets.map(k=>{
+  const petCount={}; S.pets.forEach(k=>petCount[k]=(petCount[k]||0)+1);
+  const petKeys=Object.keys(petCount);
+  pets.innerHTML = petKeys.length ? petKeys.map(k=>{
     const p=PETS[k];
-    return `<div class="item-row"><span class="ic">${p.emoji}</span><div class="name"><b>${p.name}</b><small>${p.desc}</small></div><span class="qty">已拥有</span></div>`;
+    return `<div class="item-row"><span class="ic">${p.emoji}</span><div class="name"><b>${p.name}</b><small>${p.desc}</small></div><span class="qty">${petCount[k]>1?`×${petCount[k]}`:'已拥有'}</span></div>`;
   }).join('') : '<p style="color:var(--ink-3)">还没有宠物～</p>';
 }
 function feedAnimal(id){
@@ -1568,16 +1580,16 @@ function renderShop(){
       <button class="btn primary sm" data-buy="${it.type}|${it.key}" ${S.coins<it.cost?'disabled':''}>购买</button>
     </div>`).join('');
 
-  // 宠物与装饰
+  // 宠物与装饰（可以重复购买，同款叠加显示 ×N）
   const extras=[
-    ...Object.keys(PETS).map(k=>({type:'pet',key:k,ic:PETS[k].emoji,name:PETS[k].name,desc:PETS[k].desc,cost:PETS[k].cost,owned:S.pets.includes(k)})),
-    ...Object.keys(DECOS).map(k=>({type:'deco',key:k,ic:DECOS[k].emoji,name:DECOS[k].name,desc:DECOS[k].desc,cost:DECOS[k].cost,owned:S.decorations.includes(k)}))
+    ...Object.keys(PETS).map(k=>({type:'pet',key:k,ic:PETS[k].emoji,name:PETS[k].name,desc:PETS[k].desc,cost:PETS[k].cost,n:countOf(S.pets,k)})),
+    ...Object.keys(DECOS).map(k=>({type:'deco',key:k,ic:DECOS[k].emoji,name:DECOS[k].name,desc:DECOS[k].desc,cost:DECOS[k].cost,n:countOf(S.decorations,k)}))
   ];
   document.getElementById('buyExtras').innerHTML=extras.map(it=>`
     <div class="shop-item"><div class="ic">${it.ic}</div><b>${it.name}</b>
-      <div class="desc">${it.desc}</div><div class="cost">💰 ${it.cost}</div>
-      <button class="btn ${it.owned?'ghost':'primary'} sm" data-buy="${it.type}|${it.key}"
-       ${it.owned||S.coins<it.cost?'disabled':''}>${it.owned?'已拥有':'购买'}</button>
+      <div class="desc">${it.desc}${it.n?`<br><span style="color:var(--green-deep);font-weight:700">已拥有 ×${it.n}</span>`:''}</div><div class="cost">💰 ${it.cost}</div>
+      <button class="btn ${it.n?'amber':'primary'} sm" data-buy="${it.type}|${it.key}"
+       ${S.coins<it.cost?'disabled':''}>${it.n?`再买一个 (×${it.n+1})`:'购买'}</button>
     </div>`).join('');
 
   document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
@@ -1585,8 +1597,14 @@ function renderShop(){
   });
 
   const oe=document.getElementById('ownedExtras');
-  const owned=[...S.decorations];
-  oe.innerHTML=owned.length?`<h3>🏡 我的装饰</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${owned.map(k=>`<span class="chip" style="background:var(--green-bg);border-radius:999px;padding:6px 14px">${DECOS[k].emoji} ${DECOS[k].name}</span>`).join('')}</div>`:'';
+  const dCount={}, pCount={};
+  S.decorations.forEach(k=>dCount[k]=(dCount[k]||0)+1);
+  S.pets.forEach(k=>pCount[k]=(pCount[k]||0)+1);
+  const chips=[
+    ...Object.keys(dCount).map(k=>`<span class="chip" style="background:var(--green-bg);border-radius:999px;padding:6px 14px">${DECOS[k].emoji} ${DECOS[k].name}${dCount[k]>1?` ×${dCount[k]}`:''}</span>`),
+    ...Object.keys(pCount).map(k=>`<span class="chip" style="background:#fff3d6;border-radius:999px;padding:6px 14px">${PETS[k].emoji} ${PETS[k].name}${pCount[k]>1?` ×${pCount[k]}`:''}</span>`)
+  ];
+  oe.innerHTML=chips.length?`<h3>🏡 我的装饰与宠物</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${chips.join('')}</div>`:'';
 }
 function sellItem(kind,key){
   let val=0,label='';
@@ -1618,14 +1636,20 @@ function buyItem(type,key){
   if(type==='seed') S.seeds[key]=(S.seeds[key]||0)+1;
   else if(type==='feed') S.feed++;
   else if(type==='animal') S.animals.push({id:Date.now()%10000+(Math.random()*1000|0),type:key,fedDay:null,daysFed:0,mood:50,_bubble:''});
-  else if(type==='pet'){ if(S.pets.includes(key)){toast('已经有了');return;} S.pets.push(key); }
-  else if(type==='deco'){ if(S.decorations.includes(key)){toast('已经有了');return;} S.decorations.push(key); }
+  else if(type==='pet'){ S.pets.push(key); }
+  else if(type==='deco'){ S.decorations.push(key); }
   addLog(`购买${label}，花费 ${cost} 金币`);
   if(type==='deco'){
-    toast(`🏡 买到了${label}！已安置到「我的农场主 · 小花园」，农场等级升到 ${levelOf()} 级 ⬆️`);
+    const n=countOf(S.decorations,key);
+    toast(n>1
+      ? `🏡 又买了一件${label}（小花园里已有 ×${n}）！农场等级升到 ${levelOf()} 级 ⬆️`
+      : `🏡 买到了${label}！已安置到「我的农场主 · 小花园」，农场等级升到 ${levelOf()} 级 ⬆️`);
     addLog(`装饰加成生效，农场等级提升到 ${levelOf()} 级`);
   }else if(type==='pet'){
-    toast(`🐾 领养了${label}！已安置到「我的农场主 · 小花园」`);
+    const n=countOf(S.pets,key);
+    toast(n>1
+      ? `🐾 又领养了一只${label}（小花园里已有 ×${n}）！`
+      : `🐾 领养了${label}！已安置到「我的农场主 · 小花园」`);
   }else if(type==='seed'){
     toast(`🛒 买到了${label}！去农田点一块空地，就能从种子袋里选它种下 ${CROPS[key].emoji}`);
   }else{
